@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 1: Code Should Be Easy to Understand · The Art of Readable Code</title>
+<meta name="description" content="The Fundamental Theorem of Readability: code should be written to minimize the time it takes someone else to understand it." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch01";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Chapter 1</p>
+      <h1>Code Should Be Easy to Understand</h1>
+      <p class="lead">Every technique in this book — every naming trick, every comment rule, every rule about loops and variables — is really just one idea wearing different clothes. This short chapter is that idea, stated plainly, before we spend fourteen chapters applying it.</p>
+
+      <p>We've worked at highly successful software companies, with outstanding engineers, and the code we encounter still has plenty of room for improvement. In fact, we've seen some really ugly code, and you probably have too.</p>
+      <p>But when we see beautifully written code, it's inspiring. Good code can teach you what's going on very quickly. It's fun to use, and it motivates you to make your own code better.</p>
+      <p>Over the past five years, we have collected hundreds of examples of "bad code" (much of it our own), and analyzed what made it bad, and what principles or techniques were used to make it better. What we noticed is that all of the principles stem from a single theme.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>Code should be easy to understand.</p>
+      </div>
+
+      <p>We believe this is the most important guiding principle you can use when deciding how to write your code. Throughout this book, we'll show how to apply this principle to different aspects of your day-to-day coding. But before we begin, we'll elaborate on this principle and justify why it's so important.</p>
+
+      <section>
+        <h2 id="what-makes-code-better">What Makes Code "Better"?</h2>
+        <p>Most programmers &mdash; including the authors &mdash; make programming decisions based on gut feel and intuition. We all know that code like this:</p>
+
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>for (Node* node = list-&gt;head; node != NULL; node = node-&gt;next)
+    Print(node-&gt;data);</code></pre>
+        </div>
+
+        <p>is better than code like this:</p>
+
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>Node* node = list-&gt;head;
+if (node == NULL) return;
+
+while (node-&gt;next != NULL) {
+    Print(node-&gt;data);
+    node = node-&gt;next;
+}
+if (node != NULL) Print(node-&gt;data);</code></pre>
+        </div>
+
+        <p>(even though both examples behave exactly the same).</p>
+
+        <p>But a lot of times, it's a tougher choice. For example, is this code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>return exponent &gt;= 0 ? mantissa * (1 &lt;&lt; exponent) : mantissa / (1 &lt;&lt; -exponent);</code></pre>
+        </div>
+
+        <p>better or worse than:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (exponent &gt;= 0) {
+    return mantissa * (1 &lt;&lt; exponent);
+} else {
+    return mantissa / (1 &lt;&lt; -exponent);
+}</code></pre>
+        </div>
+
+        <p>The first version is more compact, but the second version is less intimidating. Which criterion is more important? In general, how do you decide which way to code something?</p>
+      </section>
+
+      <section>
+        <h2 id="fundamental-theorem">The Fundamental Theorem of Readability</h2>
+        <p>After studying many code examples like this, we came to the conclusion that there is one metric for readability that is more important than any other. It's so important that we call it "The Fundamental Theorem of Readability."</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Code should be written to minimize the time it would take for someone else to understand it.</p>
+        </div>
+
+        <p>What do we mean by this? Quite literally, if you were to take a typical colleague of yours, and measure how much time it took him to read through your code and understand it, this "time&#8209;till&#8209;understanding" is the theoretical metric you want to minimize.</p>
+        <p>And when we say "understand," we have a very high bar for this word. For someone to <strong>fully understand</strong> your code, they should be able to make changes to it, spot bugs, and understand how it interacts with the rest of your code.</p>
+        <p>Now, you might be thinking, <em>Who cares if someone else can understand it? I'm the only one using the code!</em> Even if you're on a one-man project, it's worth pursuing this goal. That "someone else" might be <strong>you</strong> six months later, when your own code looks unfamiliar to you. And you never know &mdash; someone might join your project, or your "throwaway code" might get reused for another project.</p>
+      </section>
+
+      <section>
+        <h2 id="is-smaller-always-better">Is Smaller Always Better?</h2>
+        <p>Generally speaking, the less code you write to solve a problem, the better (see <a href="ch13.html">Chapter 13, Writing Less Code</a>). It probably takes less time to understand a 2,000-line class than a 5,000-line class.</p>
+        <p>But fewer lines isn't always better! There are plenty of times when a one-line expression like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>assert((!(bucket = FindBucket(key))) || !bucket-&gt;IsOccupied());</code></pre>
+        </div>
+
+        <p>takes more time to understand than if it were two lines:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bucket = FindBucket(key);
+if (bucket != NULL) assert(!bucket-&gt;IsOccupied());</code></pre>
+        </div>
+
+        <p>Similarly, a comment can make you understand the code more quickly, even though it "adds code" to the file:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Fast version of "hash = (65599 * hash) + c"
+hash = (hash &lt;&lt; 6) + (hash &lt;&lt; 16) - hash + c;</code></pre>
+        </div>
+
+        <p>So even though having fewer lines of code is a good goal, minimizing the time&#8209;till&#8209;understanding is an even better goal.</p>
+      </section>
+
+      <section>
+        <h2 id="conflict-with-other-goals">Does Time-Till-Understanding Conflict with Other Goals?</h2>
+        <p>You might be thinking, <em>What about other constraints, like making code efficient, or well-architected, or easy to test, and so on? Don't these sometimes conflict with wanting to make code easy to understand?</em></p>
+        <p>We've found that these other goals don't interfere much at all. Even in the realm of highly optimized code, there are still ways to make it highly readable as well. And making your code easy to understand often leads to code that is well architected and easy to test.</p>
+        <p>The rest of the book discusses how to apply "easy to read" in different circumstances. But remember, when in doubt, the Fundamental Theorem of Readability trumps any other rule or principle in this book. Also, some programmers have a compulsive need to fix any code that isn't perfectly factored. It's always important to step back and ask, <em>Is this code easy to understand?</em> If so, it's probably fine to move on to other code.</p>
+      </section>
+
+      <section>
+        <h2 id="the-hard-part">The Hard Part</h2>
+        <p>Yes, it requires extra work to constantly think about whether an imaginary outsider would find your code easy to understand. Doing so requires turning on a part of your brain that might not have been on while coding before.</p>
+        <p>But if you adopt this goal (as we have), we're certain you will become a better coder, have fewer bugs, take more pride in your work, and produce code that everyone around you will love to use. So let's get started!</p>
+
+        <div class="recap">
+          <h4>Before you move on</h4>
+          <ul>
+            <li>There is exactly one metric that matters: how long it takes another human to fully understand your code.</li>
+            <li>Fewer lines of code is usually a good proxy for that metric &mdash; but it is only a proxy. When the two disagree, optimize for understanding.</li>
+            <li>Readability rarely trades off against performance, testability, or architecture. Treat "unreadable but necessary" as a red flag, not a fact of life.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

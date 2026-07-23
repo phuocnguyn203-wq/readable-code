@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 9: Variables and Readability · The Art of Readable Code</title>
+<meta name="description" content="Eliminating unnecessary variables, shrinking variable scope, and preferring write-once variables." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch09";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part II · Simplifying Loops and Logic<span class="sep">/</span>Chapter 9</p>
+      <h1>Variables and Readability</h1>
+      <p class="lead">Sloppy use of variables makes a program harder to understand in three specific ways — and each has its own fix.</p>
+
+      <p>In this chapter, you'll see how sloppy use of variables makes a program harder to understand. Specifically, there are three problems to contend with:</p>
+      <ol>
+        <li>The more variables there are, the harder it is to keep track of them all.</li>
+        <li>The bigger a variable's scope, the longer you have to keep track of it.</li>
+        <li>The more often a variable changes, the harder it is to keep track of its current value.</li>
+      </ol>
+      <p>The next three sections discuss how to deal with these issues.</p>
+
+      <section>
+        <h2 id="eliminating-variables">Eliminating Variables</h2>
+        <p>In <a href="ch08.html">Chapter 8</a>, we showed how introducing "explaining" or "summary" variables can make code more readable. In this section, we're interested in the opposite: eliminating variables that <em>don't</em> improve readability. When a variable like this is removed, the new code is more concise and just as easy to understand.</p>
+
+        <h3 id="useless-temp-variables">Useless Temporary Variables</h3>
+        <p>In the following snippet of Python code, consider the <code>now</code> variable:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>now = datetime.datetime.now()
+root_message.last_view_time = now</code></pre>
+        </div>
+
+        <p>Is <code>now</code> a variable worth keeping? No: it isn't breaking down a complex expression, it doesn't add clarification, and it's used only once. Without <code>now</code>, the code is just as easy to understand:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>root_message.last_view_time = datetime.datetime.now()</code></pre>
+        </div>
+
+        <p>Variables like <code>now</code> are usually "leftovers" that remain after code has been edited — used in multiple places originally, or anticipated but never actually needed.</p>
+
+        <h3 id="eliminating-intermediate-results">Eliminating Intermediate Results</h3>
+        <p>Here's an example of a JavaScript function that removes a value from an array:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var remove_one = function (array, value_to_remove) {
+    var index_to_remove = null;
+    for (var i = 0; i &lt; array.length; i += 1) {
+        if (array[i] === value_to_remove) {
+            index_to_remove = i;
+            break;
+        }
+    }
+    if (index_to_remove !== null) {
+        array.splice(index_to_remove, 1);
+    }
+};</code></pre>
+        </div>
+
+        <p>The variable <code>index_to_remove</code> is just used to hold an <em>intermediate result</em>. Variables like this can sometimes be eliminated by handling the result as soon as you get it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var remove_one = function (array, value_to_remove) {
+    for (var i = 0; i &lt; array.length; i += 1) {
+        if (array[i] === value_to_remove) {
+            array.splice(i, 1);
+            return;
+        }
+    }
+};</code></pre>
+        </div>
+
+        <p>By allowing the code to return early, we got rid of <code>index_to_remove</code> altogether and simplified the code quite a bit. In general, it's a good strategy to <strong>complete the task as quickly as possible</strong>.</p>
+
+        <h3 id="eliminating-control-flow-variables">Eliminating Control Flow Variables</h3>
+        <p>Sometimes you'll see this pattern of code in loops:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>boolean done = false;
+while (/* condition */ &amp;&amp; !done) {
+    ...
+    if (...) {
+        done = true;
+        continue;
+    }
+}</code></pre>
+        </div>
+
+        <p>Code like this is often trying to satisfy some unspoken rule that you shouldn't break out of the middle of a loop. There is no such rule! Variables like <code>done</code> are what we call "control flow variables." Their sole purpose is to steer the program's execution &mdash; they don't contain any real program data. Control flow variables can often be eliminated by making better use of structured programming:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>while (/* condition */) {
+    ...
+    if (...) {
+        break;
+    }
+}</code></pre>
+        </div>
+
+        <p>This case was pretty easy to fix, but what if there are <em>multiple</em> nested loops for which a simple <code>break</code> wouldn't suffice? In more complicated cases like that, the solution often involves moving code into a new function (either the code inside the loop, or the entire loop itself).</p>
+
+        <div class="box-aside">
+          <h4>Do You Want Your Coworkers to Feel Like They're in an Interview All the Time?</h4>
+          <p>Microsoft's Eric Brechner has talked about how a great interview question should involve at least three variables. It's probably because dealing with three variables at the same time forces you to think hard! This makes sense for an interview, where you're trying to push a candidate to the limit. But do you want your coworkers to feel like they're in an interview while they're reading your code?</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="shrink-scope">Shrink the Scope of Your Variables</h2>
+        <p>We've all heard the advice to "avoid global variables." This is good advice — it's hard to keep track of where and how all those global variables are being used, and code might accidentally modify a global variable when it intended to use a local variable, or vice versa.</p>
+        <p>In fact, it's a good idea to "shrink the scope" of <em>all</em> your variables, not just the global ones.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Make your variable visible by as few lines of code as possible.</p>
+        </div>
+
+        <p>Why do this? Because it effectively reduces the number of variables the reader has to think about at the same time. If you were to shrink the scope of all your variables by a factor of two, then on average there would be half as many variables in scope at any one time.</p>
+        <p>For example, suppose you have a very large class, with a member variable that's used by only two methods:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class LargeClass {
+    string str_;
+
+    void Method1() {
+        str_ = ...;
+        Method2();
+    }
+
+    void Method2() {
+        // Uses str_
+    }
+
+    // Lots of other methods that don't use str_ ...
+};</code></pre>
+        </div>
+
+        <p>In some sense, a class member variable is like a "mini-global" inside the realm of the class. For large classes especially, it's hard to keep track of all the member variables and which methods modify each one. The fewer mini-globals, the better. For this case, it may make sense to "demote" <code>str_</code> to be a local variable:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class LargeClass {
+    void Method1() {
+        string str = ...;
+        Method2(str);
+    }
+
+    void Method2(string str) {
+        // Uses str
+    }
+    // Now other methods can't see str.
+};</code></pre>
+        </div>
+
+        <p>Another way to restrict access to class members is to make as many methods <code>static</code> as possible — static methods are a great way to let the reader know "these lines of code are isolated from those variables." Or you can break the large class into smaller classes; this approach only helps if the smaller classes are in fact isolated from each other.</p>
+
+        <h3 id="if-scope-cpp">if Statement Scope in C++</h3>
+        <p>Suppose you have the following C++ code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>PaymentInfo* info = database.ReadPaymentInfo();
+if (info) {
+    cout &lt;&lt; "User paid: " &lt;&lt; info-&gt;amount() &lt;&lt; endl;
+}
+// Many more lines of code below ...</code></pre>
+        </div>
+
+        <p>The variable <code>info</code> will remain in scope for the rest of the function, so the person reading this code might keep <code>info</code> in mind, wondering if/how it will be used again. But in this case, <code>info</code> is only used inside the <code>if</code> statement. In C++, we can actually define <code>info</code> in the conditional expression:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (PaymentInfo* info = database.ReadPaymentInfo()) {
+    cout &lt;&lt; "User paid: " &lt;&lt; info-&gt;amount() &lt;&lt; endl;
+}</code></pre>
+        </div>
+
+        <p>Now the reader can easily forget about <code>info</code> after it goes out of scope.</p>
+
+        <h3 id="private-variables-js">Creating "Private" Variables in JavaScript</h3>
+        <p>Suppose you have a persistent variable that's used by only one function:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>submitted = false; // Note: global variable
+
+var submit_form = function (form_name) {
+    if (submitted) {
+        return; // don't double-submit the form
+    }
+    ...
+    submitted = true;
+};</code></pre>
+        </div>
+
+        <p>Global variables like <code>submitted</code> can cause the person reading this code a lot of angst — another JavaScript file might be using a global variable named <code>submitted</code> too, for a different purpose! You can prevent this issue by wrapping <code>submitted</code> inside a <em>closure</em>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var submit_form = (function () {
+    var submitted = false; // Note: can only be accessed by the function below
+
+    return function (form_name) {
+        if (submitted) {
+            return; // don't double-submit the form
+        }
+        ...
+        submitted = true;
+    };
+}());</code></pre>
+        </div>
+
+        <p>Note the parentheses on the last line &mdash; the anonymous outer function is immediately executed, returning the inner function. This has the effect of making a "private" scope that only the inner function can access.</p>
+
+        <h3 id="js-global-scope">JavaScript Global Scope</h3>
+        <p>In JavaScript, if you omit the keyword <code>var</code> from a variable definition (e.g., <code>x = 1</code> instead of <code>var x = 1</code>), the variable is put into the global scope, where <em>every</em> JavaScript file and <code>&lt;script&gt;</code> block can access it. Here is an example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">HTML</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>&lt;script&gt;
+    var f = function () {
+        // DANGER: 'i' is not declared with 'var'!
+        for (i = 0; i &lt; 10; i += 1) ...
+    };
+    f();
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <p>This code inadvertently puts <code>i</code> into the global scope, so a later block can still see it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">HTML</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>&lt;script&gt;
+    alert(i); // Alerts '10'. 'i' is a global variable!
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <p>Many programmers aren't aware of this scoping rule, and this surprising behavior can cause strange bugs — two functions that both create a local variable with the same name, but forget to use <code>var</code>, will unknowingly "cross-talk." The common best practice for JavaScript is to <strong>always define variables using the <code>var</code> keyword</strong>, which limits the scope of the variable to the (innermost) function where it's defined.</p>
+
+        <h3 id="no-nested-scope">No Nested Scope in Python and JavaScript</h3>
+        <p>Languages like C++ and Java have <em>block scope</em>, where variables defined inside an <code>if</code>, <code>for</code>, <code>try</code>, or similar structure are confined to the nested scope of that block:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (...) {
+    int x = 1;
+}
+x++; // Compile-error! 'x' is undefined.</code></pre>
+        </div>
+
+        <p>But in Python and JavaScript, variables defined in a block "spill out" to the whole function. For example, notice the use of <code>example_value</code> in this perfectly valid Python code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># No use of example_value up to this point.
+if request:
+    for value in request.values:
+        if value &gt; 0:
+            example_value = value
+            break
+
+for logger in debug.loggers:
+    logger.log("Example:", example_value)</code></pre>
+        </div>
+
+        <p>This scoping rule is surprising to many programmers, and code like this is harder to read. This example is also buggy: if <code>example_value</code> is not set in the first part of the code, the second part will raise an exception. We can fix this, and make the code more readable, by defining <code>example_value</code> at the "closest common ancestor" to where it's used:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>example_value = None
+
+if request:
+    for value in request.values:
+        if value &gt; 0:
+            example_value = value
+            break
+
+if example_value:
+    for logger in debug.loggers:
+        logger.log("Example:", example_value)</code></pre>
+        </div>
+
+        <p>However, this is a case where <code>example_value</code> can be eliminated altogether — it's just holding an intermediate result, and as we saw earlier, variables like these can often be eliminated by "completing the task as soon as possible." In this case, that means logging the example value as soon as we find it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def LogExample(value):
+    for logger in debug.loggers:
+        logger.log("Example:", value)
+
+if request:
+    for value in request.values:
+        if value &gt; 0:
+            LogExample(value)  # deal with 'value' immediately
+            break</code></pre>
+        </div>
+
+        <h3 id="moving-definitions-down">Moving Definitions Down</h3>
+        <p>The original C programming language required all variable definitions to be at the top of the function or block. This forced the reader to think about all those variables right away, even if they weren't used until much later. (C99 and C++ removed this requirement.) In the following example, all the variables are innocently defined at the top of the function:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def ViewFilteredReplies(original_id):
+    filtered_replies = []
+    root_message = Messages.objects.get(original_id)
+    all_replies = Messages.objects.select(root_id=original_id)
+
+    root_message.view_count += 1
+    root_message.last_view_time = datetime.datetime.now()
+    root_message.save()
+
+    for reply in all_replies:
+        if reply.spam_votes &lt;= MAX_SPAM_VOTES:
+            filtered_replies.append(reply)
+
+    return filtered_replies</code></pre>
+        </div>
+
+        <p>The problem with this example code is that it forces the reader to think about three variables at once, and switch gears between them. Because the reader doesn't need to know about all of them until later, it's easy to just move each definition right before its first use:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def ViewFilteredReplies(original_id):
+    root_message = Messages.objects.get(original_id)
+    root_message.view_count += 1
+    root_message.last_view_time = datetime.datetime.now()
+    root_message.save()
+
+    all_replies = Messages.objects.select(root_id=original_id)
+    filtered_replies = []
+    for reply in all_replies:
+        if reply.spam_votes &lt;= MAX_SPAM_VOTES:
+            filtered_replies.append(reply)
+
+    return filtered_replies</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="write-once-variables">Prefer Write-Once Variables</h2>
+        <p>So far in this chapter, we've discussed how it's harder to understand programs with lots of variables "in play." Well, it's even harder to think about variables that are constantly changing. To combat this problem, we have a suggestion that may sound a little strange: <strong>prefer write-once variables</strong>.</p>
+        <p>Variables that are a "permanent fixture" are easier to think about. Certainly, constants like <code>static const int NUM_THREADS = 10;</code> don't require much thought on the reader's part. And for the same reason, use of <code>const</code> in C++ (and <code>final</code> in Java) is highly encouraged.</p>
+        <p>In fact, in many languages (including Python and Java), some built-in types like <code>string</code> are immutable. As James Gosling (Java's creator) said, "[Immutables] tend to more often be trouble free." But even if you can't make your variable write-once, it still helps if the variable changes in fewer places.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>The more places a variable is manipulated, the harder it is to reason about its current value.</p>
+        </div>
+
+        <p>So how do you do it? A lot of times it requires restructuring the code a bit, as you'll see in the next example.</p>
+      </section>
+
+      <section>
+        <h2 id="final-example">A Final Example</h2>
+        <p>For the final example of the chapter, we'd like to demonstrate many of the principles we've discussed so far. Suppose you have a web page with a number of input text fields, arranged like this:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">HTML</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>&lt;input type="text" id="input1" value="Dustin"&gt;
+&lt;input type="text" id="input2" value="Trevor"&gt;
+&lt;input type="text" id="input3" value=""&gt;
+&lt;input type="text" id="input4" value="Melissa"&gt;
+...</code></pre>
+        </div>
+
+        <p>As you can see, the ids start with <code>input1</code> and increment from there. Your job is to write a function named <code>setFirstEmptyInput()</code> that takes a string and puts it in the first empty <code>&lt;input&gt;</code> on the page (in the example shown, <code>"input3"</code>). The function should return the DOM element that was updated (or <code>null</code> if there were no empty inputs left). Here is some code to do this that <em>doesn't</em> apply the principles in this chapter:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var setFirstEmptyInput = function (new_value) {
+    var found = false;
+    var i = 1;
+    var elem = document.getElementById('input' + i);
+    while (elem !== null) {
+        if (elem.value === '') {
+            found = true;
+            break;
+        }
+        i++;
+        elem = document.getElementById('input' + i);
+    }
+    if (found) elem.value = new_value;
+    return elem;
+};</code></pre>
+        </div>
+
+        <p>This code gets the job done, but it's not pretty. There are a lot of ways to think about improving this code, but we're going to consider it from the perspective of the variables it uses: <code>found</code>, <code>i</code>, and <code>elem</code>. All three exist for the entire function and are written to multiple times. Let's try to improve the use of each of them.</p>
+        <p>As we discussed earlier in the chapter, intermediate variables like <code>found</code> can often be eliminated by returning early. Here's that improvement:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var setFirstEmptyInput = function (new_value) {
+    var i = 1;
+    var elem = document.getElementById('input' + i);
+    while (elem !== null) {
+        if (elem.value === '') {
+            elem.value = new_value;
+            return elem;
+        }
+        i++;
+        elem = document.getElementById('input' + i);
+    }
+    return null;
+};</code></pre>
+        </div>
+
+        <p>Next, take a look at <code>elem</code>. It's used multiple times throughout the code in a very "loopy" way where it's hard to keep track of its value. The code makes it seem as if <code>elem</code> is the value we're iterating through, when really we're just incrementing through <code>i</code>. So let's restructure the <code>while</code> loop into a <code>for</code> loop over <code>i</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var setFirstEmptyInput = function (new_value) {
+    for (var i = 1; true; i++) {
+        var elem = document.getElementById('input' + i);
+        if (elem === null)
+            return null; // Search Failed. No empty input found.
+
+        if (elem.value === '') {
+            elem.value = new_value;
+            return elem;
+        }
+    }
+};</code></pre>
+        </div>
+
+        <p>In particular, notice how <code>elem</code> now acts as a write-once variable whose lifespan is contained inside the loop. The use of <code>true</code> as a <code>for</code> loop condition is unusual, but in exchange, we are able to see the definition and modifications of <code>i</code> in a single line. (A traditional <code>while (true)</code> would also be reasonable.)</p>
+      </section>
+
+      <section>
+        <h2 id="ch09-summary">Summary</h2>
+        <p>This chapter is about how the variables in a program can quickly accumulate and become too much to keep track of. You can make your code easier to read by having fewer variables and making them as "lightweight" as possible.</p>
+
+        <div class="recap">
+          <h4>Techniques from this chapter</h4>
+          <ul>
+            <li><strong>Eliminate variables</strong> that just get in the way — in particular, "intermediate result" variables can often be eliminated by handling the result immediately.</li>
+            <li><strong>Reduce the scope of each variable</strong> to be as small as possible. Move each variable to a place where the fewest lines of code can see it. Out of sight is out of mind.</li>
+            <li><strong>Prefer write-once variables.</strong> Variables that are set only once (or <code>const</code>, <code>final</code>, or otherwise immutable) make code easier to understand.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

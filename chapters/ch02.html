@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 2: Packing Information into Names · The Art of Readable Code</title>
+<meta name="description" content="Choosing specific words, avoiding generic names, concrete vs. abstract names, encoding units and attributes, name length, and formatting conventions." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch02";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part I · Surface-Level Improvements<span class="sep">/</span>Chapter 2</p>
+      <h1>Packing Information into Names</h1>
+      <p class="lead">A name is a tiny comment. You don't get much room, but every name you choose — for a variable, a function, a class — is an opportunity to tell the reader something true and specific about it.</p>
+
+      <p>Whether you're naming a variable, a function, or a class, a lot of the same principles apply. We like to think of a name as a tiny comment. Even though there isn't much room, you can convey a lot of information by choosing a good name.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>Pack information into your names.</p>
+      </div>
+
+      <p>A lot of the names we see in programs are vague, like <code>tmp</code>. Even words that may seem reasonable, such as <code>size</code> or <code>get</code>, don't pack much information. This chapter shows you how to pick names that do, organized into six specific topics: choosing specific words, avoiding generic names, preferring concrete names over abstract ones, attaching extra information to a name, deciding how long a name should be, and using name formatting to convey meaning.</p>
+
+      <section>
+        <h2 id="choose-specific-words">Choose Specific Words</h2>
+        <p>Part of "packing information into names" is choosing words that are very specific and avoiding "empty" words.</p>
+        <p>For example, the word "get" is very unspecific, as in this example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def GetPage(url):
+    ...</code></pre>
+        </div>
+
+        <p>The word "get" doesn't really say much. Does this method get a page from a local cache, from a database, or from the Internet? If it's from the Internet, a more specific name might be <code>FetchPage()</code> or <code>DownloadPage()</code>.</p>
+        <p>Here's an example of a <code>BinaryTree</code> class:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class BinaryTree {
+    int Size();
+    ...
+};</code></pre>
+        </div>
+
+        <p>What would you expect the <code>Size()</code> method to return? The height of the tree, the number of nodes, or the memory footprint of the tree? The problem is that <code>Size()</code> doesn't convey much information. A more specific name would be <code>Height()</code>, <code>NumNodes()</code>, or <code>MemoryBytes()</code>.</p>
+        <p>As another example, suppose you have some sort of <code>Thread</code> class:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class Thread {
+    void Stop();
+    ...
+};</code></pre>
+        </div>
+
+        <p>The name <code>Stop()</code> is okay, but depending on what exactly it does, there might be a more specific name. For instance, you might call it <code>Kill()</code> instead, if it's a heavyweight operation that can't be undone. Or you might call it <code>Pause()</code>, if there is a way to <code>Resume()</code> it.</p>
+
+        <h3 id="colorful-words">Finding More "Colorful" Words</h3>
+        <p>Don't be afraid to use a thesaurus or ask a friend for better name suggestions. English is a rich language, and there are a lot of words to choose from.</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>A few plain words and some more colorful alternatives</caption>
+            <thead><tr><th>Word</th><th>Alternatives</th></tr></thead>
+            <tbody>
+              <tr><td><code>send</code></td><td>deliver, dispatch, announce, distribute, route</td></tr>
+              <tr><td><code>find</code></td><td>search, extract, locate, recover</td></tr>
+              <tr><td><code>start</code></td><td>launch, create, begin, open</td></tr>
+              <tr><td><code>make</code></td><td>create, set up, build, generate, compose, add, new</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Don't get carried away, though. In PHP, there is a function to <code>explode()</code> a string. That's a colorful name, and it paints a good picture of breaking something into pieces, but how is it any different from <code>split()</code>? (The two functions are different, but it's hard to guess their differences based on the name.)</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>It's better to be clear and precise than to be cute.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="avoid-generic-names">Avoid Generic Names Like tmp and retval</h2>
+        <p>Names like <code>tmp</code>, <code>retval</code>, and <code>foo</code> are usually cop-outs that mean "I can't think of a name." Instead of using an empty name like this, <strong>pick a name that describes the entity's value or purpose</strong>.</p>
+        <p>For example, here's a JavaScript function that uses <code>retval</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var euclidean_norm = function (v) {
+    var retval = 0.0;
+    for (var i = 0; i &lt; v.length; i += 1)
+        retval += v[i] * v[i];
+    return Math.sqrt(retval);
+};</code></pre>
+        </div>
+
+        <p>It's tempting to use <code>retval</code> when you can't think of a better name for your return value. But <code>retval</code> doesn't contain much information other than "I am a return value" (which is usually obvious anyway).</p>
+        <p>A better name would describe the purpose of the variable or the value it contains. In this case, the variable is accumulating the sum of the squares of <code>v</code>. So a better name is <code>sum_squares</code>. This would announce the purpose of the variable upfront and might help catch a bug. For instance, imagine if the inside of the loop were accidentally:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>retval += v[i];</code></pre>
+        </div>
+
+        <p>This bug would be more obvious if the name were <code>sum_squares</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>sum_squares += v[i];  // Where's the "square" that we're summing? Bug!</code></pre>
+        </div>
+
+        <div class="callout advice">
+          <div class="callout-title">Advice</div>
+          <p>The name <code>retval</code> doesn't pack much information. Instead, use a name that describes the variable's value.</p>
+        </div>
+
+        <p>There are, however, some cases where generic names do carry meaning. Let's take a look at when it makes sense to use them.</p>
+
+        <h3 id="tmp">tmp</h3>
+        <p>Consider the classic case of swapping two variables:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Pseudocode</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (right &lt; left) {
+    tmp = right;
+    right = left;
+    left = tmp;
+}</code></pre>
+        </div>
+
+        <p>In cases like these, the name <code>tmp</code> is perfectly fine. The variable's sole purpose is temporary storage, with a lifetime of only a few lines. The name <code>tmp</code> conveys specific meaning to the reader &mdash; that this variable has no other duties. It's not being passed around to other functions or being reset or reused multiple times.</p>
+        <p>But here's a case where <code>tmp</code> is just used out of laziness:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>String tmp = user.name();
+tmp += " " + user.phone_number();
+tmp += " " + user.email();
+...
+template.set("user_info", tmp);</code></pre>
+        </div>
+
+        <p>Even though this variable has a short lifespan, being temporary storage isn't the most important thing about this variable. Instead, a name like <code>user_info</code> would be more descriptive.</p>
+        <p>In the following case, <code>tmp</code> should be in the name, but just as a <em>part</em> of it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>tmp_file = tempfile.NamedTemporaryFile()
+...
+SaveData(tmp_file, ...)</code></pre>
+        </div>
+
+        <p>Notice that we named the variable <code>tmp_file</code> and not just <code>tmp</code>, because it is a file object. Imagine if we just called it <code>tmp</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>SaveData(tmp, ...)</code></pre>
+        </div>
+
+        <p>Looking at just this one line of code, it isn't clear if <code>tmp</code> is a file, a filename, or maybe even the data being written.</p>
+
+        <div class="callout advice">
+          <div class="callout-title">Advice</div>
+          <p>The name <code>tmp</code> should be used only in cases when being short-lived and temporary is the most important fact about that variable.</p>
+        </div>
+
+        <h3 id="loop-iterators">Loop Iterators</h3>
+        <p>Names like <code>i</code>, <code>j</code>, <code>iter</code>, and <code>it</code> are commonly used as indices and loop iterators. Even though these names are generic, they're understood to mean "I am an iterator." (In fact, if you used one of these names for some <em>other</em> purpose, it would be confusing &mdash; so don't do that!)</p>
+        <p>But sometimes there are better iterator names than <code>i</code>, <code>j</code>, and <code>k</code>. For instance, the following loops find which users belong to which clubs:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>for (int i = 0; i &lt; clubs.size(); i++)
+    for (int j = 0; j &lt; clubs[i].members.size(); j++)
+        for (int k = 0; k &lt; users.size(); k++)
+            if (clubs[i].members[k] == users[j])
+                cout &lt;&lt; "user[" &lt;&lt; j &lt;&lt; "] is in club[" &lt;&lt; i &lt;&lt; "]" &lt;&lt; endl;</code></pre>
+        </div>
+
+        <p>In the <code>if</code> statement, <code>members[]</code> and <code>users[]</code> are using the wrong index. Bugs like these are hard to spot because that line of code seems fine in isolation:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (clubs[i].members[k] == users[j])</code></pre>
+        </div>
+
+        <p>In this case, using more precise names may have helped. Instead of naming the loop indexes <code>(i, j, k)</code>, another choice would be <code>(club_i, members_i, users_i)</code> or, more succinctly, <code>(ci, mi, ui)</code>. This approach would help the bug stand out more:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (clubs[ci].members[ui] == users[mi])  // Bug! First letters don't match up.</code></pre>
+        </div>
+
+        <p>When used correctly, the first letter of the index would match the first letter of the array:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (clubs[ci].members[mi] == users[ui])  // OK. First letters match.</code></pre>
+        </div>
+
+        <h3 id="verdict-generic-names">The Verdict on Generic Names</h3>
+        <p>As you've seen, there are some situations where generic names are useful.</p>
+
+        <div class="callout advice">
+          <div class="callout-title">Advice</div>
+          <p>If you're going to use a generic name like <code>tmp</code>, <code>it</code>, or <code>retval</code>, have a good reason for doing so.</p>
+        </div>
+
+        <p>A lot of the time, they're overused out of pure laziness. This is understandable &mdash; when nothing better comes to mind, it's easier to just use a meaningless name like <code>foo</code> and move on. But if you get in the habit of taking an extra few seconds to come up with a good name, you'll find your "naming muscle" builds quickly.</p>
+      </section>
+
+      <section>
+        <h2 id="concrete-vs-abstract">Prefer Concrete Names over Abstract Names</h2>
+        <p>When naming a variable, function, or other element, describe it concretely rather than abstractly.</p>
+        <p>For example, suppose you have an internal method named <code>ServerCanStart()</code>, which tests whether the server can listen on a given TCP/IP port. The name <code>ServerCanStart()</code> is somewhat abstract, though. A more concrete name would be <code>CanListenOnPort()</code>. This name directly describes what the method will do.</p>
+
+        <h3 id="disallow-evil-constructors">Example: DISALLOW_EVIL_CONSTRUCTORS</h3>
+        <p>Here's an example from the codebase at Google. In C++, if you don't define a copy constructor or assignment operator for your class, a default is provided. Although handy, these methods can easily lead to memory leaks and other mishaps because they're executed "behind the scenes" in places you might not have realized.</p>
+        <p>As a result, Google has a convention to disallow these "evil" constructors, using a macro:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class ClassName {
+  private:
+    DISALLOW_EVIL_CONSTRUCTORS(ClassName);
+  public:
+    ...
+};</code></pre>
+        </div>
+
+        <p>This macro was defined as:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>#define DISALLOW_EVIL_CONSTRUCTORS(ClassName) \
+    ClassName(const ClassName&amp;); \
+    void operator=(const ClassName&amp;);</code></pre>
+        </div>
+
+        <p>By placing this macro in the <code>private:</code> section of a class, these two methods become private, so that they can't be used, even accidentally.</p>
+        <p>The name <code>DISALLOW_EVIL_CONSTRUCTORS</code> isn't very good, though. The use of the word "evil" conveys an overly strong stance on a debatable issue. More important, it isn't clear what that macro is disallowing. It disallows the <code>operator=()</code> method, and that isn't even a "constructor"!</p>
+        <p>The name was used for years but was eventually replaced with something less provocative and more concrete:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>#define DISALLOW_COPY_AND_ASSIGN(ClassName) ...</code></pre>
+        </div>
+
+        <h3 id="run-locally">Example: --run_locally</h3>
+        <p>One of our programs had an optional command-line flag named <code>--run_locally</code>. This flag would cause the program to print extra debugging information but run more slowly. The flag was typically used when testing on a local machine, like a laptop. But when the program was running on a remote server, performance was important, so the flag wasn't used.</p>
+        <p>You can see how the name <code>--run_locally</code> came about, but it has some problems:</p>
+        <ul>
+          <li>A new member of the team didn't know what it did. He would use it when running locally (imagine that), but he didn't know why it was needed.</li>
+          <li>Occasionally, we needed to print debugging information while the program ran remotely. Passing <code>--run_locally</code> to a program that is running remotely looks funny, and it's just confusing.</li>
+          <li>Sometimes we would run a performance test locally and didn't want the logging slowing it down, so we wouldn't use <code>--run_locally</code>.</li>
+        </ul>
+        <p>The problem is that <code>--run_locally</code> was named after the circumstance where it was typically used. Instead, a flag name like <code>--extra_logging</code> would be more direct and explicit.</p>
+        <p>But what if <code>--run_locally</code> needs to do more than just extra logging? For instance, suppose that it needs to set up and use a special local database. Now the name <code>--run_locally</code> seems more tempting because it can control both of these at once.</p>
+        <p>But using it for that purpose would be picking a name <em>because</em> it's vague and indirect, which is probably not a good idea. The better solution is to create a second flag named <code>--use_local_database</code>. Even though you have to use two flags now, these flags are much more explicit; they don't try to smash two orthogonal ideas into one, and they give you the option of using just one and not the other.</p>
+      </section>
+
+      <section>
+        <h2 id="attaching-extra-information">Attaching Extra Information to a Name</h2>
+        <p>As we mentioned before, a variable's name is like a tiny comment. Even though there isn't much room, any extra information you squeeze into a name will be seen every time the variable is seen.</p>
+        <p>So if there's something very important about a variable that the reader must know, it's worth attaching an extra "word" to the name. For example, suppose you had a variable that contained a hexadecimal string:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>string id;  // Example: "af84ef845cd8"</code></pre>
+        </div>
+
+        <p>You might want to name it <code>hex_id</code> instead, if it's important for the reader to remember the ID's format.</p>
+
+        <h3 id="values-with-units">Values with Units</h3>
+        <p>If your variable is a measurement (such as an amount of time or a number of bytes), it's helpful to encode the units into the variable's name.</p>
+        <p>For example, here is some JavaScript code that measures the load time of a web page:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var start = (new Date()).getTime();  // top of the page
+...
+var elapsed = (new Date()).getTime() - start;  // bottom of the page
+document.writeln("Load time was: " + elapsed + " seconds");</code></pre>
+        </div>
+
+        <p>There is nothing obviously wrong with this code, but it doesn't work, because <code>getTime()</code> returns milliseconds, not seconds. By appending <code>_ms</code> to our variables, we can make everything more explicit:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var start_ms = (new Date()).getTime();  // top of the page
+...
+var elapsed_ms = (new Date()).getTime() - start_ms;  // bottom of the page
+document.writeln("Load time was: " + elapsed_ms / 1000 + " seconds");</code></pre>
+        </div>
+
+        <p>Besides time, there are plenty of other units that come up in programming:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function parameter</th><th>Renaming parameter to encode units</th></tr></thead>
+            <tbody>
+              <tr><td><code>Start(int delay)</code></td><td><code>delay</code> → <code>delay_secs</code></td></tr>
+              <tr><td><code>CreateCache(int size)</code></td><td><code>size</code> → <code>size_mb</code></td></tr>
+              <tr><td><code>ThrottleDownload(float limit)</code></td><td><code>limit</code> → <code>max_kbps</code></td></tr>
+              <tr><td><code>Rotate(float angle)</code></td><td><code>angle</code> → <code>degrees_cw</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="encoding-other-attributes">Encoding Other Important Attributes</h3>
+        <p>This technique of attaching extra information to a name isn't limited to values with units. You should do it any time there's something dangerous or surprising about the variable.</p>
+        <p>For example, many security exploits come from not realizing that some data your program receives is not yet in a safe state. For this, you might want to use variable names like <code>untrustedUrl</code> or <code>unsafeMessageBody</code>. After calling functions that cleanse the unsafe input, the resulting variables might be <code>trustedUrl</code> or <code>safeMessageBody</code>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Situation</th><th>Variable name</th><th>Better name</th></tr></thead>
+            <tbody>
+              <tr><td>A password is in "plaintext" and should be encrypted before further processing</td><td><code>password</code></td><td><code>plaintext_password</code></td></tr>
+              <tr><td>A user-provided comment that needs escaping before being displayed</td><td><code>comment</code></td><td><code>unescaped_comment</code></td></tr>
+              <tr><td>Bytes of <code>html</code> have been converted to UTF-8</td><td><code>html</code></td><td><code>html_utf8</code></td></tr>
+              <tr><td>Incoming data has been "url encoded"</td><td><code>data</code></td><td><code>data_urlenc</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>You shouldn't use attributes like <code>unescaped_</code> or <code>_utf8</code> for <em>every</em> variable in your program. They're most important in places where a bug can easily sneak in if someone mistakes what the variable is, especially if the consequences are dire, as with a security bug. Essentially, if it's a critical thing to understand, put it in the name.</p>
+
+        <div class="box-aside">
+          <h4>Is This Hungarian Notation?</h4>
+          <p><strong>Hungarian notation</strong> is a system of naming used widely inside Microsoft. It encodes the "type" of every variable into the name's prefix. Here are some examples:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>pLast</code></td><td>A pointer (p) to the last element in some data structure</td></tr>
+                <tr><td><code>pszBuffer</code></td><td>A pointer (p) to a zero-terminated (z) string (s) buffer</td></tr>
+                <tr><td><code>cch</code></td><td>A count (c) of characters (ch)</td></tr>
+                <tr><td><code>mpcopx</code></td><td>A map (m) from a pointer to a color (pco) to a pointer to an x-axis length (px)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>It is indeed an example of "attaching attributes to names." But it's a more formal and strict system focused on encoding a specific set of attributes.</p>
+          <p>What we're advocating in this section is a broader, more informal system: identify any crucial attributes of a variable, and encode them legibly, if they're needed at all. You might call it "English Notation."</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="name-length">How Long Should a Name Be?</h2>
+        <p>When picking a good name, there's an implicit constraint that the name shouldn't be too long. No one likes to work with identifiers like this:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>newNavigationControllerWrappingViewControllerForDataSourceOfClass</code></pre>
+        </div>
+
+        <p>The longer a name is, the harder it is to remember, and the more space it consumes on the screen, possibly causing extra lines to wrap.</p>
+        <p>On the other hand, programmers can take this advice too far, using only single-word (or single-letter) names. So how should you manage this trade-off? How do you decide between naming a variable <code>d</code>, <code>days</code>, or <code>days_since_last_update</code>?</p>
+        <p>This decision is a judgment call whose best answer depends on exactly how that variable is being used. But here are some guidelines to help you decide.</p>
+
+        <h3 id="shorter-names-shorter-scope">Shorter Names Are Okay for Shorter Scope</h3>
+        <p>When you go on a short vacation, you typically pack less luggage than if you go on a long vacation. Similarly, identifiers that have a small "scope" (how many other lines of code can "see" this name) don't need to carry as much information. That is, you can get away with shorter names because all that information (what type the variable is, its initial value, how it's destroyed) is easy to see:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (debug) {
+    map&lt;string,int&gt; m;
+    LookUpNamesNumbers(&amp;m);
+    Print(m);
+}</code></pre>
+        </div>
+
+        <p>Even though <code>m</code> doesn't pack any information, it's not a problem, because the reader already has all the information she needs to understand this code.</p>
+        <p>However, suppose <code>m</code> were a class member or a global variable, and you saw this snippet of code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>LookUpNamesNumbers(&amp;m);
+Print(m);</code></pre>
+        </div>
+
+        <p>This code is much less readable, as it's unclear what the type or purpose of <code>m</code> is. So if an identifier has a large scope, the name needs to carry enough information to make it clear. (We revisit variable scope in depth in <a href="ch09.html">Chapter 9</a>.)</p>
+
+        <h3 id="typing-long-names">Typing Long Names — Not a Problem Anymore</h3>
+        <p>There are many good reasons to avoid long names, but "they're harder to type" is no longer one of them. Every programming text editor we've seen has "word completion" built in. Surprisingly, most programmers aren't aware of this feature. If you haven't tried this feature on your editor yet, please put this book down right now and try it:</p>
+        <ol>
+          <li>Type the first few characters of the name.</li>
+          <li>Trigger the word-completion command (see below).</li>
+          <li>If the completed word is not correct, keep triggering the command until the correct name appears.</li>
+        </ol>
+        <p>It's surprisingly accurate. It works on any type of file, in any language. And it works for any token, even if you're typing a comment.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Editor</th><th>Command</th></tr></thead>
+            <tbody>
+              <tr><td>Vi</td><td><code>Ctrl-p</code></td></tr>
+              <tr><td>Emacs</td><td><code>Meta-/</code> (hit ESC, then /)</td></tr>
+              <tr><td>Eclipse</td><td><code>Alt-/</code></td></tr>
+              <tr><td>IntelliJ IDEA</td><td><code>Alt-/</code></td></tr>
+              <tr><td>TextMate</td><td><code>ESC</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="acronyms-and-abbreviations">Acronyms and Abbreviations</h3>
+        <p>Programmers sometimes resort to acronyms and abbreviations to keep their names small &mdash; for example, naming a class <code>BEManager</code> instead of <code>BackEndManager</code>. Is this shrinkage worth the potential confusion?</p>
+        <p>In our experience, project-specific abbreviations are usually a bad idea. They appear cryptic and intimidating to those new to the project. Given enough time, they even start to appear cryptic and intimidating to the authors.</p>
+
+        <div class="callout advice">
+          <div class="callout-title">Advice</div>
+          <p>Our rule of thumb is: would a new teammate understand what the name means? If so, then it's probably okay.</p>
+        </div>
+
+        <p>For example, it's fairly common for programmers to use <code>eval</code> instead of <em>evaluation</em>, <code>doc</code> instead of <em>document</em>, <code>str</code> instead of <em>string</em>. So a new teammate seeing <code>FormatStr()</code> will probably understand what that means. However, he or she probably won't understand what a <code>BEManager</code> is.</p>
+
+        <h3 id="throwing-out-unneeded-words">Throwing Out Unneeded Words</h3>
+        <p>Sometimes words inside a name can be removed without losing any information at all. For instance, instead of <code>ConvertToString()</code>, the name <code>ToString()</code> is smaller and doesn't lose any real information. Similarly, instead of <code>DoServeLoop()</code>, the name <code>ServeLoop()</code> is just as clear.</p>
+      </section>
+
+      <section>
+        <h2 id="name-formatting">Use Name Formatting to Convey Meaning</h2>
+        <p>The way you use underscores, dashes, and capitalization can also pack more information in a name. For example, here is some C++ code that follows the formatting conventions used for Google open source projects:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>static const int kMaxOpenFiles = 100;
+
+class LogReader {
+  public:
+    void OpenFile(string local_file);
+
+  private:
+    int offset_;
+    DISALLOW_COPY_AND_ASSIGN(LogReader);
+};</code></pre>
+        </div>
+
+        <p>Having different formats for different entities is like a form of syntax highlighting &mdash; it helps you read the code more easily.</p>
+        <p>Most of the formatting in this example is pretty common &mdash; using <code>CamelCase</code> for class names, and using <code>lower_separated</code> for variable names. But some of the other conventions may have surprised you.</p>
+        <p>For instance, constant values are of the form <code>kConstantName</code> instead of <code>CONSTANT_NAME</code>. This style has the benefit of being easily distinguished from <code>#define</code> macros, which are <code>MACRO_NAME</code> by convention.</p>
+        <p>Class member variables are like normal variables, but must end with an underscore, like <code>offset_</code>. At first, this convention may seem strange, but being able to instantly distinguish members from other variables is very handy. For instance, if you're glancing through the code of a large method, and see the line:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>stats.clear();</code></pre>
+        </div>
+
+        <p>you might ordinarily wonder, <em>Does <code>stats</code> belong to this class? Is this code changing the internal state of the class?</em> If the <code>member_</code> convention is used, you can quickly conclude, <em>No, <code>stats</code> must be a local variable. Otherwise it would be named <code>stats_</code>.</em></p>
+
+        <h3 id="other-formatting-conventions">Other Formatting Conventions</h3>
+        <p>Depending on the context of your project or language, there may be other formatting conventions you can use to make names contain more information.</p>
+        <p>For instance, in <em>JavaScript: The Good Parts</em> (Douglas Crockford, O'Reilly, 2008), the author suggests that "constructors" (functions intended to be called with <code>new</code>) should be capitalized and that ordinary functions should start with a lowercase letter:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var x = new DatePicker();  // DatePicker() is a "constructor" function
+var y = pageHeight();     // pageHeight() is an ordinary function</code></pre>
+        </div>
+
+        <p>Here's another JavaScript example: when calling the jQuery library function (whose name is the single character <code>$</code>), a useful convention is to prefix jQuery results with <code>$</code> as well:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var $all_images = $("img");  // $all_images is a jQuery object
+var height = 250;            // height is not</code></pre>
+        </div>
+
+        <p>Throughout the code, it will be clear that <code>$all_images</code> is a jQuery result object.</p>
+        <p>Here's a final example, this time about HTML/CSS: when giving an HTML tag an <code>id</code> or <code>class</code> attribute, both underscores and dashes are valid characters to use in the value. One possible convention is to use underscores to separate words in IDs and dashes to separate words in classes:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">HTML</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>&lt;div id="middle_column" class="main-content"&gt; ...</code></pre>
+        </div>
+
+        <p>Whether you decide to use conventions like these is up to you and your team. But whichever system you use, be consistent across your project.</p>
+      </section>
+
+      <section>
+        <h2 id="ch02-summary">Summary</h2>
+        <p>The single theme for this chapter is: <strong>pack information into your names</strong>. By this, we mean that the reader can extract a lot of information just from reading the name.</p>
+
+        <div class="recap">
+          <h4>Specific tips from this chapter</h4>
+          <ul>
+            <li><strong>Use specific words</strong> — for example, instead of <code>Get</code>, words like <code>Fetch</code> or <code>Download</code> might be better, depending on the context.</li>
+            <li><strong>Avoid generic names</strong> like <code>tmp</code> and <code>retval</code>, unless there's a specific reason to use them.</li>
+            <li><strong>Use concrete names</strong> that describe things in more detail — the name <code>ServerCanStart()</code> is vague compared to <code>CanListenOnPort()</code>.</li>
+            <li><strong>Attach important details</strong> to variable names — for example, append <code>_ms</code> to a variable whose value is in milliseconds or prepend <code>raw_</code> to an unprocessed variable that needs escaping.</li>
+            <li><strong>Use longer names for larger scopes</strong> — don't use cryptic one- or two-letter names for variables that span multiple screens; shorter names are better for variables that span only a few lines.</li>
+            <li><strong>Use capitalization, underscores, and so on in a meaningful way</strong> — for example, you can append "_" to class members to distinguish them from local variables.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cheat Sheet · The Art of Readable Code</title>
+<meta name="description" content="Every Key Idea and piece of Advice from The Art of Readable Code, collected on one page and linked back to its chapter." />
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "./"; window.PAGE_ID = "cheatsheet";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="index.html">Home</a><span class="sep">/</span>Quick Reference</p>
+      <h1>Cheat Sheet</h1>
+      <p class="lead">Every "Key Idea" and "Advice" callout from all 15 chapters, in reading order. Use this page to refresh your memory in five minutes — click any chapter link to read the full context.</p>
+
+      <section>
+        <h2 id="part-1">Part I — Surface-Level Improvements</h2>
+
+        <h3><a href="chapters/ch01.html">1. Code Should Be Easy to Understand</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Code should be easy to understand.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Code should be written to minimize the time it would take for someone else to understand it. <a href="chapters/ch01.html#fundamental-theorem">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch02.html">2. Packing Information into Names</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Pack information into your names.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>It's better to be clear and precise than to be cute. <a href="chapters/ch02.html#choose-specific-words">→ read more</a></p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>The name <code>retval</code> doesn't pack much information. Instead, use a name that describes the variable's value. <a href="chapters/ch02.html#avoid-generic-names">→ read more</a></p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>The name <code>tmp</code> should be used only in cases when being short-lived and temporary is the most important fact about that variable. <a href="chapters/ch02.html#tmp">→ read more</a></p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>If you're going to use a generic name like <code>tmp</code>, <code>it</code>, or <code>retval</code>, have a good reason for doing so. <a href="chapters/ch02.html#verdict-generic-names">→ read more</a></p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>Would a new teammate understand what the name means? If so, it's probably okay. <a href="chapters/ch02.html#acronyms-and-abbreviations">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch03.html">3. Names That Can't Be Misconstrued</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Actively scrutinize your names by asking yourself, "What other meanings could someone interpret from this name?"</p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>The clearest way to name a limit is to put <code>max_</code> or <code>min_</code> in front of the thing being limited. <a href="chapters/ch03.html#min-max">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch04.html">4. Aesthetics</a></h3>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>Try column alignment — it doesn't take as much work as programmers fear, and you can always stop. <a href="chapters/ch04.html#should-you-align">→ read more</a></p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Consistent style is more important than the "right" style. <a href="chapters/ch04.html#personal-style-vs-consistency">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch05.html">5. Knowing What to Comment</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>The purpose of commenting is to help the reader know as much as the writer did.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Don't comment on facts that can be derived quickly from the code itself. <a href="chapters/ch05.html#what-not-to-comment">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch06.html">6. Making Comments Precise and Compact</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Comments should have a high information-to-space ratio.</p></div>
+      </section>
+
+      <section>
+        <h2 id="part-2">Part II — Simplifying Loops and Logic</h2>
+
+        <h3><a href="chapters/ch07.html">7. Making Control Flow Easy to Read</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Make all your conditionals, loops, and other changes to control flow as "natural" as possible — written in a way that doesn't make the reader stop and reread your code.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Instead of minimizing the number of lines, a better metric is to minimize the time needed for someone to understand it. <a href="chapters/ch07.html#ternary-operator">→ read more</a></p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>By default, use an if/else. The ternary <code>?:</code> should be used only for the simplest cases. <a href="chapters/ch07.html#ternary-operator">→ read more</a></p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Look at your code from a fresh perspective when you're making changes. Step back and look at it as a whole. <a href="chapters/ch07.html#minimize-nesting">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch08.html">8. Breaking Down Giant Expressions</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Break down your giant expressions into more digestible pieces.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Beware of "clever" nuggets of code — they're often confusing when others read the code later. <a href="chapters/ch08.html#abusing-short-circuit">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch09.html">9. Variables and Readability</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Make your variable visible by as few lines of code as possible. <a href="chapters/ch09.html#shrink-scope">→ read more</a></p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>The more places a variable is manipulated, the harder it is to reason about its current value. <a href="chapters/ch09.html#write-once-variables">→ read more</a></p></div>
+      </section>
+
+      <section>
+        <h2 id="part-3">Part III — Reorganizing Your Code</h2>
+
+        <h3><a href="chapters/ch10.html">10. Extracting Unrelated Subproblems</a></h3>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>If you find yourself thinking, "I wish our library had an XYZ() function," go ahead and write it! <a href="chapters/ch10.html#pure-utility-code">→ read more</a></p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>You should never have to settle for an interface that's less than ideal — wrap it. <a href="chapters/ch10.html#simplifying-existing-interface">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch11.html">11. One Task at a Time</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Code should be organized so that it's doing only one task at a time.</p></div>
+
+        <h3><a href="chapters/ch12.html">12. Turning Thoughts into Code</a></h3>
+        <blockquote>You do not really understand something unless you can explain it to your grandmother.<cite>Albert Einstein</cite></blockquote>
+        <p class="dim">Describe your logic in plain English first, then let the words in that description guide your code. <a href="chapters/ch12.html">→ read more</a></p>
+
+        <h3><a href="chapters/ch13.html">13. Writing Less Code</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>The most readable code is no code at all.</p></div>
+        <div class="callout advice"><div class="callout-title">Advice</div><p>Every once in a while, spend 15 minutes reading through the names in your standard library's API. <a href="chapters/ch13.html#familiar-with-libraries">→ read more</a></p></div>
+      </section>
+
+      <section>
+        <h2 id="part-4">Part IV — Selected Topics</h2>
+
+        <h3><a href="chapters/ch14.html">14. Testing and Readability</a></h3>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Test code should be readable so that other coders are comfortable changing or adding tests.</p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Pick the simplest set of inputs that completely exercise the code. <a href="chapters/ch14.html#choosing-good-test-inputs">→ read more</a></p></div>
+        <div class="callout key-idea"><div class="callout-title">Key Idea</div><p>Prefer clean and simple test values that still get the job done. <a href="chapters/ch14.html#simplifying-input-values">→ read more</a></p></div>
+
+        <h3><a href="chapters/ch15.html">15. Designing a Minute/Hour Counter</a></h3>
+        <p class="dim">A full worked example applying names, comments, and "one task at a time" to a real data structure, through three design iterations. <a href="chapters/ch15.html">→ read the walkthrough</a></p>
+      </section>
+
+      <section>
+        <h2 id="notable-quotes">Notable Quotes</h2>
+        <blockquote>In my experience, the do-statement is a source of errors and confusion. … I prefer the condition "up front where I can see it." Consequently, I tend to avoid do-statements.<cite>Bjarne Stroustrup, creator of C++ — Chapter 7</cite></blockquote>
+        <blockquote>You do not really understand something unless you can explain it to your grandmother.<cite>Albert Einstein — Chapter 12</cite></blockquote>
+        <blockquote>Adventure, excitement — a Jedi craves not these things.<cite>Yoda — Chapter 13</cite></blockquote>
+      </section>
+
+      <div class="recap" style="margin-top:2rem;">
+        <h4>Looking for a specific term?</h4>
+        <p style="margin-bottom:0;">Try the <a href="glossary.html">Glossary &amp; Term Index</a>, or press <code>/</code> to search.</p>
+      </div>
+    </article>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="glossary.html">Glossary</a> · <a href="index.html">Home</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="assets/js/toc-data.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

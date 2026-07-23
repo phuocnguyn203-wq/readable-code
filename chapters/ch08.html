@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 8: Breaking Down Giant Expressions · The Art of Readable Code</title>
+<meta name="description" content="Explaining variables, summary variables, De Morgan's laws, short-circuit logic, and simplifying complicated boolean logic." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch08";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part II · Simplifying Loops and Logic<span class="sep">/</span>Chapter 8</p>
+      <h1>Breaking Down Giant Expressions</h1>
+      <p class="lead">The giant squid has a donut-shaped brain wrapped around its esophagus — swallow too much at once and it gets brain damage. Code is the same: cram too much logic into one expression and your reader's brain jams too.</p>
+
+      <p>Recent research suggests that most of us can only think about three or four "things" at a time.<sup>1</sup> Simply put, the larger an expression of code is, the harder it will be to understand.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>Break down your giant expressions into more digestible pieces.</p>
+      </div>
+
+      <section>
+        <h2 id="explaining-variables">Explaining Variables</h2>
+        <p>The simplest way to break down an expression is to introduce an extra variable that captures a smaller subexpression. This extra variable is sometimes called an "explaining variable" because it helps explain what the subexpression means.</p>
+        <p>Here is an example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if line.split(':')[0].strip() == "root":
+    ...</code></pre>
+        </div>
+
+        <p>Here is the same code, now with an explaining variable:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>username = line.split(':')[0].strip()
+if username == "root":
+    ...</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="summary-variables">Summary Variables</h2>
+        <p>Even if an expression doesn't <em>need</em> explaining (because you can figure out what it means), it can still be useful to capture that expression in a new variable. We call this a <strong>summary variable</strong> if its purpose is simply to replace a larger chunk of code with a smaller name that can be managed and thought about more easily.</p>
+        <p>For example, consider the expressions in this code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (request.user.id == document.owner_id) {
+    // user can edit this document...
+}
+...
+if (request.user.id != document.owner_id) {
+    // document is read-only...
+}</code></pre>
+        </div>
+
+        <p>The expression <code>request.user.id == document.owner_id</code> may not seem that big, but it has five variables, so it takes a little extra time to think about. The main concept in this code is, "Does the user own the document?" That concept can be stated more clearly by adding a summary variable:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>final boolean user_owns_document = (request.user.id == document.owner_id);
+
+if (user_owns_document) {
+    // user can edit this document...
+}
+...
+if (!user_owns_document) {
+    // document is read-only...
+}</code></pre>
+        </div>
+
+        <p>It may not seem like much, but the statement <code>if (user_owns_document)</code> is a little easier to think about. Also, having <code>user_owns_document</code> defined at the top tells the reader upfront that "this is a concept we'll be referring to throughout this function."</p>
+      </section>
+
+      <section>
+        <h2 id="de-morgans-laws">Using De Morgan's Laws</h2>
+        <p>If you ever took a course in circuits or logic, you might remember De Morgan's laws. They are two ways to rewrite a boolean expression into an equivalent one:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Boolean algebra</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>1) not (a or b or c)  ⇔  (not a) and (not b) and (not c)
+2) not (a and b and c) ⇔  (not a) or (not b) or (not c)</code></pre>
+        </div>
+
+        <p>If you have trouble remembering these laws, a simple summary is "Distribute the <code>not</code> and switch <code>and</code>/<code>or</code>." (Or going the other way, you "factor out the <code>not</code>.")</p>
+        <p>You can sometimes use these laws to make a boolean expression more readable. For instance, if your code is:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (!(file_exists &amp;&amp; !is_protected)) Error("Sorry, could not read file.");</code></pre>
+        </div>
+
+        <p>It can be rewritten to:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (!file_exists || is_protected) Error("Sorry, could not read file.");</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="abusing-short-circuit">Abusing Short-Circuit Logic</h2>
+        <p>In most programming languages, boolean operators perform short-circuit evaluation. For example, the statement <code>if (a || b)</code> won't evaluate <code>b</code> if <code>a</code> is true. This behavior is very handy but can sometimes be abused to accomplish complex logic.</p>
+        <p>Here is an example of a statement once written by one of the authors:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>assert((!(bucket = FindBucket(key))) || !bucket-&gt;IsOccupied());</code></pre>
+        </div>
+
+        <p>In English, what this code is saying is, "Get the bucket for this key. If the bucket is not null, then make sure it isn't occupied." Even though it's only one line of code, it really makes most programmers stop and think. Now compare it to this code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bucket = FindBucket(key);
+if (bucket != NULL) assert(!bucket-&gt;IsOccupied());</code></pre>
+        </div>
+
+        <p>It does exactly the same thing, and even though it's two lines of code, it's much easier to understand. So why was the code written as a single giant expression in the first place? At the time, it felt very clever &mdash; there's a certain pleasure in paring logic down to a concise nugget of code. The problem is that the code was a mental speed bump for anyone reading through it.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Beware of "clever" nuggets of code — they're often confusing when others read the code later.</p>
+        </div>
+
+        <p>Does this mean you should avoid making use of short-circuit behavior? No. There are plenty of cases where it can be used cleanly, for instance:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (object &amp;&amp; object-&gt;method()) ...</code></pre>
+        </div>
+
+        <p>There is also a newer idiom worth mentioning: in languages like Python, JavaScript, and Ruby, the "or" operator returns one of its arguments (it doesn't convert to a boolean), so code like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>x = a || b || c</code></pre>
+        </div>
+
+        <p>can be used to pick out the first "truthy" value from <code>a</code>, <code>b</code>, or <code>c</code>.</p>
+      </section>
+
+      <section>
+        <h2 id="wrestling-with-logic">Example: Wrestling with Complicated Logic</h2>
+        <p>Suppose you're implementing the following <code>Range</code> class:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>struct Range {
+    int begin;
+    int end;
+
+    // For example, [0,5) overlaps with [3,8)
+    bool OverlapsWith(Range other);
+};</code></pre>
+        </div>
+
+        <div class="diagram">
+          <pre style="margin:0; font-family:var(--font-mono); font-size:0.85rem; line-height:1.9; color:var(--text-dim); white-space:pre;">1    2    3    4    5    6    7    8    9
+[----A----)
+          [------B-------)
+                         [----C----)
+[----------------------------D----------------------------)</pre>
+          <p class="diagram-caption">Note that <code>end</code> is noninclusive. A, B, and C don't overlap with each other, but D overlaps with all of them.</p>
+        </div>
+
+        <p>Here is one attempt at implementing <code>OverlapsWith()</code> — it checks if either endpoint of its range falls inside the other's range:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bool Range::OverlapsWith(Range other) {
+    // Check if 'begin' or 'end' falls inside 'other'.
+    return (begin &gt;= other.begin &amp;&amp; begin &lt;= other.end) ||
+           (end &gt;= other.begin &amp;&amp; end &lt;= other.end);
+}</code></pre>
+        </div>
+
+        <p>Even though the code is only two lines long, there's a lot going on:</p>
+
+        <div class="diagram">
+          <div class="tree-diagram">
+            <div class="tree-row"><div class="tree-node op">OR</div></div>
+            <div class="tree-row">
+              <div class="tree-node op">AND</div>
+              <div class="tree-node op">AND</div>
+            </div>
+            <div class="tree-row">
+              <div class="tree-node leaf">begin ≥ other.begin</div>
+              <div class="tree-node leaf">begin ≤ other.end</div>
+              <div class="tree-node leaf">end ≥ other.begin</div>
+              <div class="tree-node leaf">end ≤ other.end</div>
+            </div>
+          </div>
+          <p class="diagram-caption">The logic behind two lines of code — that's a lot of branches to hold in your head at once.</p>
+        </div>
+
+        <p>There are so many cases and conditions to think about that it's easy for a bug to slip by. Speaking of which, there <em>is</em> a bug. The previous code will claim that the range <code>[0,2)</code> overlaps with <code>[2,4)</code> when in fact it doesn't. The problem is that you have to be careful when comparing <code>begin</code>/<code>end</code> values using <code>&lt;=</code> or just <code>&lt;</code>. Here's a fix to this problem:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>return (begin &gt;= other.begin &amp;&amp; begin &lt; other.end) ||
+       (end &gt; other.begin &amp;&amp; end &lt;= other.end);</code></pre>
+        </div>
+
+        <p>Now it's correct, right? Actually, there's <em>another</em> bug. This code has ignored the case when <code>begin</code>/<code>end</code> completely surround <code>other</code>. Here's a fix that handles this case, too:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>return (begin &gt;= other.begin &amp;&amp; begin &lt; other.end) ||
+       (end &gt; other.begin &amp;&amp; end &lt;= other.end) ||
+       (begin &lt;= other.begin &amp;&amp; end &gt;= other.end);</code></pre>
+        </div>
+
+        <p>Yikes &mdash; this code has become way too complicated. You can't expect anyone to read this code and confidently know that it's correct. So what do we do? How can we break down this giant expression?</p>
+
+        <h3 id="more-elegant-approach">Finding a More Elegant Approach</h3>
+        <p>This is one of those times when you should stop and consider a different approach altogether. What started as a simple problem turned into a surprisingly convoluted piece of logic. This is often a sign that <strong>there must be an easier way</strong>.</p>
+        <p>But finding a more elegant solution takes creativity. One technique is to see if you can solve the problem the "opposite" way. Here, the opposite of <code>OverlapsWith()</code> is "doesn't overlap." Determining if two ranges <em>don't</em> overlap turns out to be a much simpler problem, because there are only two possibilities:</p>
+        <ol>
+          <li>The other range ends before this one begins.</li>
+          <li>The other range begins after this one ends.</li>
+        </ol>
+        <p>We can turn this into code quite easily:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bool Range::OverlapsWith(Range other) {
+    if (other.end &lt;= begin) return false;  // They end before we begin
+    if (other.begin &gt;= end) return false; // They begin after we end
+
+    return true;  // Only possibility left: they overlap
+}</code></pre>
+        </div>
+
+        <p>Each line of code here is much simpler &mdash; it involves only a single comparison. That leaves the reader with enough brainpower to focus on whether <code>&lt;=</code> is correct.</p>
+      </section>
+
+      <section>
+        <h2 id="breaking-down-giant-statements">Breaking Down Giant Statements</h2>
+        <p>This chapter is about breaking down individual expressions, but the same techniques apply to breaking down larger statements as well. For example, the following JavaScript code has a lot to take in at once:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var update_highlight = function (message_num) {
+    if ($("#vote_value" + message_num).html() === "Up") {
+        $("#thumbs_up" + message_num).addClass("highlighted");
+        $("#thumbs_down" + message_num).removeClass("highlighted");
+    } else if ($("#vote_value" + message_num).html() === "Down") {
+        $("#thumbs_up" + message_num).removeClass("highlighted");
+        $("#thumbs_down" + message_num).addClass("highlighted");
+    } else {
+        $("#thumbs_up" + message_num).removeClass("highighted");
+        $("#thumbs_down" + message_num).removeClass("highlighted");
+    }
+};</code></pre>
+        </div>
+
+        <p>The individual expressions in this code aren't that big, but when placed all together, it forms one giant statement that hits you all at once. Fortunately, a lot of the expressions are the same, which means we can extract them out as summary variables at the top of the function (this is also an instance of the DRY — Don't Repeat Yourself — principle):</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var update_highlight = function (message_num) {
+    var thumbs_up = $("#thumbs_up" + message_num);
+    var thumbs_down = $("#thumbs_down" + message_num);
+    var vote_value = $("#vote_value" + message_num).html();
+    var hi = "highlighted";
+
+    if (vote_value === "Up") {
+        thumbs_up.addClass(hi);
+        thumbs_down.removeClass(hi);
+    } else if (vote_value === "Down") {
+        thumbs_up.removeClass(hi);
+        thumbs_down.addClass(hi);
+    } else {
+        thumbs_up.removeClass(hi);
+        thumbs_down.removeClass(hi);
+    }
+};</code></pre>
+        </div>
+
+        <p>The creation of <code>var hi = "highlighted"</code> isn't strictly needed, but as there were six copies of it, there were compelling benefits: it helps avoid typing mistakes (did you notice the string was misspelled as <code>"highighted"</code> in the original's fifth case?), it shrinks the line width, and if the class name needed to change, there's just one place to change it.</p>
+      </section>
+
+      <section>
+        <h2 id="another-creative-way">Another Creative Way to Simplify Expressions</h2>
+        <p>Here's another example with a lot going on in each expression, this time in C++:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void AddStats(const Stats&amp; add_from, Stats* add_to) {
+    add_to-&gt;set_total_memory(add_from.total_memory() + add_to-&gt;total_memory());
+    add_to-&gt;set_free_memory(add_from.free_memory() + add_to-&gt;free_memory());
+    add_to-&gt;set_swap_memory(add_from.swap_memory() + add_to-&gt;swap_memory());
+    add_to-&gt;set_status_string(add_from.status_string() + add_to-&gt;status_string());
+    add_to-&gt;set_num_processes(add_from.num_processes() + add_to-&gt;num_processes());
+    ...
+}</code></pre>
+        </div>
+
+        <p>Once again, your eyes are faced with code that's long and similar, but not exactly the same. After ten seconds of careful scrutiny, you might realize that each line is doing the same thing, just to a different field each time. In C++, we can define a macro to implement this:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void AddStats(const Stats&amp; add_from, Stats* add_to) {
+    #define ADD_FIELD(field) add_to-&gt;set_##field(add_from.field() + add_to-&gt;field())
+
+    ADD_FIELD(total_memory);
+    ADD_FIELD(free_memory);
+    ADD_FIELD(swap_memory);
+    ADD_FIELD(status_string);
+    ADD_FIELD(num_processes);
+    ...
+
+    #undef ADD_FIELD
+}</code></pre>
+        </div>
+
+        <p>Now that we've stripped away all the clutter, you can look at the code and immediately understand the essence of what's happening. Note that we're not advocating using macros very often &mdash; in fact, we usually avoid them because they can make code confusing and introduce subtle bugs. But sometimes, as in this case, they're simple and can provide a clear benefit to readability.</p>
+      </section>
+
+      <section>
+        <h2 id="ch08-summary">Summary</h2>
+        <p>Giant expressions are hard to think about. This chapter showed a number of ways to break them down so the reader can digest them piece by piece.</p>
+
+        <div class="recap">
+          <h4>Techniques from this chapter</h4>
+          <ul>
+            <li>Introduce "explaining variables" that capture the value of some large subexpression — this breaks down the expression, documents it with a succinct name, and highlights the main "concepts" in the code.</li>
+            <li>Manipulate your logic using De Morgan's laws to rewrite a boolean expression in a cleaner way (e.g., <code>if (!(a &amp;&amp; !b))</code> turns into <code>if (!a || b)</code>).</li>
+            <li>Break a complex logical condition into tiny statements like <code>if (a &lt; b) ...</code>. It may not always seem possible — sometimes it requires "negating" the problem or considering the opposite of your goal.</li>
+            <li>These same techniques often apply to larger blocks of code, too, so be aggressive in breaking down complex logic wherever you see it.</li>
+          </ul>
+        </div>
+
+        <p style="margin-top:2rem; font-size:0.85rem; color:var(--text-faint);">1. Cowan, N. (2001). The magical number 4 in short-term memory: A reconsideration of mental storage capacity. <em>Behavioral and Brain Sciences</em>, 24, 97&ndash;185.</p>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

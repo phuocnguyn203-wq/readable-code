@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 6: Making Comments Precise and Compact · The Art of Readable Code</title>
+<meta name="description" content="Writing comments with a high information-to-space ratio: precise, unambiguous, and dense with meaning." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch06";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part I · Surface-Level Improvements<span class="sep">/</span>Chapter 6</p>
+      <h1>Making Comments Precise and Compact</h1>
+      <p class="lead">Chapter 5 was about deciding <em>what</em> to comment. This one is about <em>how</em> to write those comments so they earn the space they take up on the screen.</p>
+
+      <p>If you're going to write a comment at all, it might as well be precise &mdash; as specific and detailed as possible. On the other hand, comments take up extra space on the screen, and take extra time to read. So comments should also be compact.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>Comments should have a high information-to-space ratio.</p>
+      </div>
+
+      <section>
+        <h2 id="keep-comments-compact">Keep Comments Compact</h2>
+        <p>Here's an example of a comment for a C++ type definition:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// The int is the CategoryType.
+// The first float in the inner pair is the 'score',
+// the second is the 'weight'.
+typedef hash_map&lt;int, pair&lt;float, float&gt; &gt; ScoreMap;</code></pre>
+        </div>
+
+        <p>But why use three lines to explain it, when you can illustrate it in just one line?</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// CategoryType -&gt; (score, weight)
+typedef hash_map&lt;int, pair&lt;float, float&gt; &gt; ScoreMap;</code></pre>
+        </div>
+
+        <p>Some comments need three lines of space, but this is not one of them.</p>
+      </section>
+
+      <section>
+        <h2 id="ambiguous-pronouns">Avoid Ambiguous Pronouns</h2>
+        <p>As the classic "Who's on First?" skit illustrated, pronouns can make things very confusing. It takes extra work for the reader to "resolve" a pronoun. And in some cases, it's unclear what "it" or "this" is referring to. Here's an example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Insert the data into the cache, but check if it's too big first.</code></pre>
+        </div>
+
+        <p>In this comment, "it" might refer to the data or the cache. You could probably figure that out by reading the rest of the code. But if you have to do that, what's the point of the comment?</p>
+        <p>The safest thing is to "fill in" pronouns if there's any chance of confusion. In the previous example, let's assume "it" was "the data":</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Insert the data into the cache, but check if the data is too big first.</code></pre>
+        </div>
+
+        <p>This is the simplest change to make. You could also have restructured the sentence to make "it" perfectly clear:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// If the data is small enough, insert it into the cache.</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="polish-sloppy-sentences">Polish Sloppy Sentences</h2>
+        <p>In many cases, making a comment more precise goes hand-in-hand with making it more compact. Here is an example from a web crawler:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># Depending on whether we've already crawled this URL before, give it a different priority.</code></pre>
+        </div>
+
+        <p>This sentence might seem okay, but compare it to this version:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># Give higher priority to URLs we've never crawled before.</code></pre>
+        </div>
+
+        <p>This sentence is simpler, smaller, and more direct. It also explains that <em>higher</em> priority is given to uncrawled URLs &mdash; the previous comment didn't contain that information.</p>
+      </section>
+
+      <section>
+        <h2 id="describe-behavior-precisely">Describe Function Behavior Precisely</h2>
+        <p>Imagine you just wrote a function that counts the number of lines in a file:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Return the number of lines in this file.
+int CountLines(string filename) { ... }</code></pre>
+        </div>
+
+        <p>This comment isn't very precise &mdash; there are a lot of ways to define a "line." Here are some corner cases to think about:</p>
+        <ul>
+          <li><code>""</code> (an empty file) — 0 or 1 line?</li>
+          <li><code>"hello"</code> — 0 or 1 line?</li>
+          <li><code>"hello\n"</code> — 1 or 2 lines?</li>
+          <li><code>"hello\n world"</code> — 1 or 2 lines?</li>
+          <li><code>"hello\n\r cruel\n world\r"</code> — 2, 3, or 4 lines?</li>
+        </ul>
+        <p>The simplest implementation is to count the number of newline (<code>\n</code>) characters. (This is the way the Unix command <code>wc</code> works.) Here's a better comment to match this implementation:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Count how many newline bytes ('\n') are in the file.
+int CountLines(string filename) { ... }</code></pre>
+        </div>
+
+        <p>This comment isn't much longer than the first version, but contains much more information. It tells the reader that the function might return 0 if there are no newlines. It also tells the reader that carriage returns (<code>\r</code>) are ignored.</p>
+      </section>
+
+      <section>
+        <h2 id="input-output-examples">Use Input/Output Examples That Illustrate Corner Cases</h2>
+        <p>When it comes to comments, a carefully chosen input/output example can be worth a thousand words. For example, here's a common function that removes parts of a string:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Remove the suffix/prefix of 'chars' from the input 'src'.
+String Strip(String src, String chars) { ... }</code></pre>
+        </div>
+
+        <p>This comment isn't very precise because it can't answer questions such as: is <code>chars</code> a whole substring that is to be removed, or effectively just an unordered set of letters? What if there are multiples of <code>chars</code> on the end of <code>src</code>? Instead, a well-chosen example can answer these questions:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// ...
+// Example: Strip("abba/a/ba", "ab") returns "/a/"
+String Strip(String src, String chars) { ... }</code></pre>
+        </div>
+
+        <p>The example "shows off" the full functionality of <code>Strip()</code>. Note that a simpler example wouldn't be as useful, if it doesn't answer those questions:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Example: Strip("ab", "a") returns "b"</code></pre>
+        </div>
+
+        <p>Here's another example of a function that could use an illustration:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Rearrange 'v' so that elements &lt; pivot come before those &gt;= pivot;
+// Then return the largest 'i' for which v[i] &lt; pivot (or -1 if none are &lt; pivot)
+int Partition(vector&lt;int&gt;* v, int pivot);</code></pre>
+        </div>
+
+        <p>This comment is actually very precise, but a little bit hard to visualize. Here's an example you could include to illustrate things further:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// ...
+// Example: Partition([8 5 9 8 2], 8) might result in [5 2 | 8 9 8] and return 1
+int Partition(vector&lt;int&gt;* v, int pivot);</code></pre>
+        </div>
+
+        <p>There are a number of points to mention about the specific example input/output we chose:</p>
+        <ul>
+          <li>The pivot is equal to elements in the vector to illustrate that edge case.</li>
+          <li>We put duplicates in the vector (<code>8</code>) to illustrate that this is an acceptable input.</li>
+          <li>The resulting vector is not sorted — if it were, the reader might get the wrong idea.</li>
+          <li>Because the return value was <code>1</code>, we made sure <code>1</code> wasn't also a value in the vector — that would be confusing.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="state-intent">State the Intent of Your Code</h2>
+        <p>As we mentioned in the previous chapter, commenting is often about telling the reader what you were thinking about when you wrote the code. Unfortunately, many comments end up just describing what the code does in literal terms, without adding much new information. Here's an example of such a comment:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void DisplayProducts(list&lt;Product&gt; products) {
+    products.sort(CompareProductByPrice);
+
+    // Iterate through the list in reverse order
+    for (list&lt;Product&gt;::reverse_iterator it = products.rbegin(); it != products.rend();
+         ++it)
+        DisplayPrice(it-&gt;price);
+    ...
+}</code></pre>
+        </div>
+
+        <p>All this comment does is just describe the line below it. Instead, consider this better comment:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Display each price, from highest to lowest
+for (list&lt;Product&gt;::reverse_iterator it = products.rbegin(); ... )</code></pre>
+        </div>
+
+        <p>This comment explains what the program is doing at a higher level. This is much more in tune with what the programmer was thinking when she wrote the code.</p>
+        <p>Interestingly, there is a bug in this program! The <code>CompareProductByPrice</code> function (not shown) already sorts higher-priced items first. The code is doing the opposite of what the author intended.</p>
+        <p>This is a good reason why the second comment is better. Despite the bug, the first comment is technically correct (the loop does iterate in reverse order). But with the second comment, a reader is more likely to notice that the intent of the writer (to show higher-priced items first) contradicts what the code actually does. In effect, <strong>the comment acts as a redundancy check</strong>. Ultimately, the best redundancy check is a unit test (see <a href="ch14.html">Chapter 14</a>).</p>
+      </section>
+
+      <section>
+        <h2 id="named-parameter-comments">"Named Function Parameter" Comments</h2>
+        <p>Suppose you saw a function call like this one:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>Connect(10, false);</code></pre>
+        </div>
+
+        <p>This function call is a bit mysterious because of those integer and boolean literals being passed in. In languages like Python, you can assign the arguments by name:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def Connect(timeout, use_encryption): ...
+
+# Call the function using named parameters
+Connect(timeout = 10, use_encryption = False)</code></pre>
+        </div>
+
+        <p>In languages like C++ and Java, you can't do this. However, you can use an inline comment to the same effect:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Connect(int timeout, bool use_encryption) { ... }
+
+// Call the function with commented parameters
+Connect(/* timeout_ms = */ 10, /* use_encryption = */ false);</code></pre>
+        </div>
+
+        <p>Notice that we "named" the first parameter <code>timeout_ms</code> instead of <code>timeout</code>. Ideally, the function's real argument would have been <code>timeout_ms</code>, but if for some reason we can't make this change, this is a handy way to "improve" the name.</p>
+        <p>When it comes to boolean arguments, it's especially important to put <code>/* name = */</code> in front of the value. Putting the comment behind the value is very confusing:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Don't do this!
+Connect( ... , false /* use_encryption */);
+
+// Don't do this either!
+Connect( ... , false /* = use_encryption */);</code></pre>
+        </div>
+
+        <p>In these examples, it's unclear whether <code>false</code> means "use encryption" or "don't use encryption." Most function calls don't need comments like these, but it's a handy (and compact) way to explain mysterious-looking arguments.</p>
+      </section>
+
+      <section>
+        <h2 id="information-dense-words">Use Information-Dense Words</h2>
+        <p>Once you've been programming for a number of years, you notice that the same general problems and solutions come up repeatedly. Often, there are specific words or phrases that have been developed to describe these patterns/idioms. Using these words can make your comments much more compact.</p>
+        <p>For example, suppose your comment were:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// This class contains a number of members that store the same information as in the
+// database, but are stored here for speed. When this class is read from later, those
+// members are checked first to see if they exist, and if so are returned; otherwise the
+// database is read from and that data stored in those fields for next time.</code></pre>
+        </div>
+
+        <p>Instead, you could just say:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// This class acts as a caching layer to the database.</code></pre>
+        </div>
+
+        <p>As another example, a comment such as:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Remove excess whitespace from the street address, and do lots of other cleanup
+// like turn "Avenue" into "Ave." This way, if there are two different street addresses
+// that are typed in slightly differently, they will have the same cleaned-up version and
+// we can detect that these are equal.</code></pre>
+        </div>
+
+        <p>could instead be:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Canonicalize the street address (remove extra spaces, "Avenue" -&gt; "Ave.", etc.)</code></pre>
+        </div>
+
+        <p>There are lots of words and phrases that pack a lot of meaning, such as "heuristic," "brute-force," and "naive solution." If you have a comment that feels a bit long-winded, see if it can be described as a typical programming situation.</p>
+      </section>
+
+      <section>
+        <h2 id="ch06-summary">Summary</h2>
+        <p>This chapter is about writing comments that pack as much information into as small a space as possible.</p>
+
+        <div class="recap">
+          <h4>Specific tips</h4>
+          <ul>
+            <li>Avoid pronouns like "it" and "this" when they can refer to multiple things.</li>
+            <li>Describe a function's behavior with as much precision as is practical.</li>
+            <li>Illustrate your comments with carefully chosen input/output examples.</li>
+            <li>State the high-level intent of your code, rather than the obvious details.</li>
+            <li>Use inline comments (e.g., <code>Function(/* arg = */ ...)</code>) to explain mysterious function arguments.</li>
+            <li>Keep your comments brief by using words that pack a lot of meaning.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

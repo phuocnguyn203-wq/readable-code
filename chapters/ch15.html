@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 15: Designing a Minute/Hour Counter · The Art of Readable Code</title>
+<meta name="description" content="A full worked example: designing and implementing a minute/hour counter data structure through three iterations, balancing readability and performance." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch15";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part IV · Selected Topics<span class="sep">/</span>Chapter 15</p>
+      <h1>Designing and Implementing a "Minute/Hour Counter"</h1>
+      <p class="lead">A walkthrough of a real data structure used in production code — three attempts, each trading off readability, memory, and speed differently, with the naming and commenting habits from earlier chapters applied along the way.</p>
+
+      <p>We'll take you through the natural thought process an engineer might go through, first trying to solve this problem and then improving its performance and adding features. Most important, we'll also be trying to keep the code easy to read, using principles from throughout this book. We might take some wrong turns along the way or make other mistakes — see if you can follow along and catch them.</p>
+
+      <section>
+        <h2 id="the-problem">The Problem</h2>
+        <p>We need to keep track of how many bytes a web server has transferred over the past minute and over the past hour.</p>
+
+        <div class="diagram">
+          <div class="timeline">
+            <div class="bar" style="height:45px; opacity:.45;">75</div>
+            <div class="bar" style="height:60px;">100</div>
+            <div class="bar" style="height:60px;">100</div>
+            <div class="gap"></div>
+            <div class="bar alt" style="height:30px;">50</div>
+            <div class="bar alt" style="height:60px;">100</div>
+          </div>
+          <div class="timeline-axis"><span>one hour ago</span><span></span><span></span><span>one minute ago</span><span>now</span></div>
+          <p class="diagram-caption">100 + 100 + 50 + 100 = <strong>350 bytes over the past hour</strong>; 50 + 100 = <strong>150 bytes over the past minute</strong>. The faded 75-byte sample already fell outside the hour window.</p>
+        </div>
+
+        <p>It's a fairly straightforward problem, but as you'll see, solving it efficiently is an interesting challenge. Let's start by defining the class interface.</p>
+      </section>
+
+      <section>
+        <h2 id="defining-class-interface">Defining the Class Interface</h2>
+        <p>Here is our first version of the class interface in C++:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+  public:
+    // Add a count
+    void Count(int num_bytes);
+
+    // Return the count over this minute
+    int MinuteCount();
+
+    // Return the count over this hour
+    int HourCount();
+};</code></pre>
+        </div>
+
+        <p>Before we implement this class, let's go through the names and comments to see if there's anything we want to change.</p>
+
+        <h3 id="improving-the-names">Improving the Names</h3>
+        <p>The class name <code>MinuteHourCounter</code> is pretty good — specific, concrete, and easy to say. Given the class name, <code>MinuteCount()</code> and <code>HourCount()</code> are also reasonable. We didn't call them <code>GetMinuteCount()</code>/<code>GetHourCount()</code> because, as we saw in <a href="ch03.html">Chapter 3</a>, "get" implies "lightweight accessor" to many people — and as you'll see, the implementation won't be lightweight.</p>
+        <p>The method name <code>Count()</code> is problematic, though. Some coworkers thought it meant "return the total number of counts over all time" — the name is counterintuitive because <em>count</em> is both a noun and a verb. Alternatives to consider: <code>Increment()</code> (misleading — implies a value that only increases), <code>Observe()</code> (a little vague), <code>Record()</code> (has the same noun/verb problem), and <code>Add()</code> (works — can mean "add this numerically" or "add to a list of data," which is a little of both here).</p>
+        <p>So we'll rename the method to <code>void Add(int num_bytes)</code>. But the argument name <code>num_bytes</code> is too specific — <code>MinuteHourCounter</code> doesn't need to know this; someone else might use it to count queries or transactions. The name <code>count</code> works well: simple, generic, and implies "nonnegative."</p>
+
+        <h3 id="improving-the-comments">Improving the Comments</h3>
+        <p>Here's the class interface we have so far:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+  public:
+    // Add a count
+    void Add(int count);
+
+    // Return the count over this minute
+    int MinuteCount();
+
+    // Return the count over this hour
+    int HourCount();
+};</code></pre>
+        </div>
+
+        <p>Let's improve each comment. The first is now redundant given the new name — let's elaborate on more important details instead:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Add a new data point (count &gt;= 0).
+// For the next minute, MinuteCount() will be larger by +count.
+// For the next hour, HourCount() will be larger by +count.
+void Add(int count);</code></pre>
+        </div>
+
+        <p>The comment for <code>MinuteCount()</code> is ambiguous: does it mean "this current clock-minute" or "the past 60 seconds regardless of clock boundaries"? It's the latter, so let's be precise:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Return the accumulated count over the past 60 seconds.
+int MinuteCount();</code></pre>
+        </div>
+
+        <p>Here is the class definition with all the changes so far, along with a class-level comment:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Track the cumulative counts over the past minute and over the past hour.
+// Useful, for example, to track recent bandwidth usage.
+class MinuteHourCounter {
+    // Add a new data point (count &gt;= 0).
+    // For the next minute, MinuteCount() will be larger by +count.
+    // For the next hour, HourCount() will be larger by +count.
+    void Add(int count);
+
+    // Return the accumulated count over the past 60 seconds.
+    int MinuteCount();
+
+    // Return the accumulated count over the past 3600 seconds.
+    int HourCount();
+};</code></pre>
+        </div>
+
+        <div class="box-aside">
+          <h4>Getting an Outside Perspective</h4>
+          <p>You may have noticed that there were already a couple of cases where we ran things by our coworkers. Asking for an outside perspective is a great way to test if your code is "user-friendly." Try to be open to their first impressions, because other people may come to the same conclusions. And those "other people" may include <em>you</em> in six months.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="attempt-1-naive">Attempt 1: A Naive Solution</h2>
+        <p>Let's move on to solving the problem. We'll start with a straightforward solution: just keep a list of timestamped "events":</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+    struct Event {
+        Event(int count, time_t time) : count(count), time(time) {}
+        int count;
+        time_t time;
+    };
+
+    list&lt;Event&gt; events;
+
+  public:
+    void Add(int count) {
+        events.push_back(Event(count, time()));
+    }
+
+    ...
+};</code></pre>
+        </div>
+
+        <p>We can then count over the most recent events as needed:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+    ...
+    int MinuteCount() {
+        int count = 0;
+        const time_t now_secs = time();
+        for (list&lt;Event&gt;::reverse_iterator i = events.rbegin();
+             i != events.rend() &amp;&amp; i-&gt;time &gt; now_secs - 60; ++i) {
+            count += i-&gt;count;
+        }
+        return count;
+    }
+
+    int HourCount() {
+        int count = 0;
+        const time_t now_secs = time();
+        for (list&lt;Event&gt;::reverse_iterator i = events.rbegin();
+             i != events.rend() &amp;&amp; i-&gt;time &gt; now_secs - 3600; ++i) {
+            count += i-&gt;count;
+        }
+        return count;
+    }
+};</code></pre>
+        </div>
+
+        <h3 id="is-code-easy-to-understand">Is the Code Easy to Understand?</h3>
+        <p>Although this solution is "correct," there are a couple of readability problems: the <code>for</code> loops are a bit of a mouthful (most readers slow down significantly while checking them for bugs), and <code>MinuteCount()</code> and <code>HourCount()</code> are almost identical — it would make the code smaller (and safer) if they could share the duplicated, relatively complex code.</p>
+
+        <h3 id="easier-to-read-version">An Easier-to-Read Version</h3>
+        <p>The code for <code>MinuteCount()</code> and <code>HourCount()</code> differs by only a single constant (60 vs. 3600). The obvious refactoring is to introduce a helper method to handle both cases:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+    list&lt;Event&gt; events;
+
+    int CountSince(time_t cutoff) {
+        int count = 0;
+        for (list&lt;Event&gt;::reverse_iterator rit = events.rbegin();
+             rit != events.rend(); ++rit) {
+            if (rit-&gt;time &lt;= cutoff) {
+                break;
+            }
+            count += rit-&gt;count;
+        }
+        return count;
+    }
+
+  public:
+    void Add(int count) {
+        events.push_back(Event(count, time()));
+    }
+
+    int MinuteCount() {
+        return CountSince(time() - 60);
+    }
+
+    int HourCount() {
+        return CountSince(time() - 3600);
+    }
+};</code></pre>
+        </div>
+
+        <p>A few things worth pointing out: <code>CountSince()</code> takes an absolute <code>cutoff</code> parameter rather than a relative <code>secs_ago</code> value, which gives it a slightly simpler job. We renamed the iterator from <code>i</code> to <code>rit</code> — since it's a <em>reverse</em> iterator, and that fact is crucial to correctness, the <code>r</code> prefix adds a comforting symmetry to statements like <code>rit != events.rend()</code>. And we extracted the cutoff condition out of the <code>for</code> loop into a separate <code>if</code> statement, because "traditional" <code>for(begin; end; advance)</code> loops are easiest to read.</p>
+
+        <h3 id="performance-problems">Performance Problems</h3>
+        <p>Although we've improved how the code looks, this design has two serious performance problems:</p>
+        <ol>
+          <li><strong>It just keeps growing and growing.</strong> The class holds on to all of the events it's ever seen — it uses an unbounded amount of memory! Ideally, <code>MinuteHourCounter</code> should automatically delete events older than an hour.</li>
+          <li><strong><code>MinuteCount()</code> and <code>HourCount()</code> are too slow.</strong> <code>CountSince()</code> takes <em>O(n)</em> time, where <em>n</em> is the number of data points in the relevant window. A high-performance server calling <code>Add()</code> hundreds of times per second would force every call to <code>HourCount()</code> to count through a million data points!</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 id="attempt-2-conveyor-belt">Attempt 2: Conveyor Belt Design</h2>
+        <p>We need a design that (1) deletes data we no longer need, and (2) keeps precomputed <code>minute_count</code> and <code>hour_count</code> totals up to date.</p>
+        <p>Here's how we'll do it: we'll use our <code>list</code> like a conveyor belt. When new data arrives on one end, we add to our total. When the data is too old, it "falls off" the other end, and we subtract from our total. Rather than maintain two independent lists (and duplicate every event), we'll use a "two-stage" conveyor belt: events initially go into a <em>minute</em> list, which feeds into an <em>hour</em> list once they age out of the first minute.</p>
+
+        <div class="diagram">
+          <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; justify-content:center; font-family:var(--font-mono); font-size:0.82rem;">
+            <div style="text-align:center; color:var(--text-dim);">new event →</div>
+            <div>
+              <div class="bucket-row" style="gap:6px;">
+                <div class="bucket filled">●</div><div class="bucket filled">●</div><div class="bucket filled">●</div>
+              </div>
+              <div style="text-align:center; color:var(--text-faint); margin-top:.4rem;">minute_events</div>
+            </div>
+            <div style="color:var(--text-dim);">→ after 1 min →</div>
+            <div>
+              <div class="bucket-row" style="gap:6px;">
+                <div class="bucket">●</div><div class="bucket">●</div><div class="bucket">●</div>
+              </div>
+              <div style="text-align:center; color:var(--text-faint); margin-top:.4rem;">hour_events</div>
+            </div>
+            <div style="color:var(--text-dim);">→ after 1 hr →</div>
+            <div style="color:var(--text-faint);">falls off</div>
+          </div>
+          <p class="diagram-caption">A two-stage conveyor belt: each event enters <code>minute_events</code>, moves into <code>hour_events</code> once it's more than a minute old, then is discarded once it's more than an hour old.</p>
+        </div>
+
+        <h3 id="implementing-conveyor-belt">Implementing the Two-Stage Conveyor Belt Design</h3>
+        <p>Let's begin by listing the members of our class:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+    list&lt;Event&gt; minute_events;
+    list&lt;Event&gt; hour_events; // only contains elements NOT in minute_events
+
+    int minute_count;
+    int hour_count; // counts ALL events over past hour, including past minute
+};</code></pre>
+        </div>
+
+        <p>The crux of this conveyor belt design is to be able to "shift" the events as time goes by, so that events move from <code>minute_events</code> to <code>hour_events</code>, and <code>minute_count</code>/<code>hour_count</code> get updated accordingly. To do this, we'll create a helper method named <code>ShiftOldEvents()</code>. Once we have that method, the rest of the class is fairly easy to implement:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Add(int count) {
+    const time_t now_secs = time();
+    ShiftOldEvents(now_secs);
+
+    // Feed into the minute list (not into the hour list--that will happen later)
+    minute_events.push_back(Event(count, now_secs));
+
+    minute_count += count;
+    hour_count += count;
+}
+
+int MinuteCount() {
+    ShiftOldEvents(time());
+    return minute_count;
+}
+
+int HourCount() {
+    ShiftOldEvents(time());
+    return hour_count;
+}</code></pre>
+        </div>
+
+        <p>Clearly, we've deferred all the dirty work to <code>ShiftOldEvents()</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Find and delete old events, and decrease hour_count and minute_count accordingly.
+void ShiftOldEvents(time_t now_secs) {
+    const int minute_ago = now_secs - 60;
+    const int hour_ago = now_secs - 3600;
+
+    // Move events more than one minute old from 'minute_events' into 'hour_events'
+    // (Events older than one hour will be removed in the second loop.)
+    while (!minute_events.empty() &amp;&amp; minute_events.front().time &lt;= minute_ago) {
+        hour_events.push_back(minute_events.front());
+        minute_count -= minute_events.front().count;
+        minute_events.pop_front();
+    }
+
+    // Remove events more than one hour old from 'hour_events'
+    while (!hour_events.empty() &amp;&amp; hour_events.front().time &lt;= hour_ago) {
+        hour_count -= hour_events.front().count;
+        hour_events.pop_front();
+    }
+}</code></pre>
+        </div>
+
+        <h3 id="are-we-done">Are We Done?</h3>
+        <p>We've solved the two performance concerns we mentioned earlier, and our solution works. For many applications, this solution would be good enough. But there are a number of deficiencies, too.</p>
+        <p>First, the design is very inflexible — supporting a 24-hour window, for instance, would require a lot of changes, and <code>ShiftOldEvents()</code> is already a pretty dense function with subtle interaction between the minute and hour data. Second, this class has a pretty big memory footprint: a high-traffic server calling <code>Add()</code> 100 times per second would end up requiring about 5MB of memory, and in general the more frequently <code>Add()</code> is called, the more memory we use. Ideally, <code>MinuteHourCounter</code> would use a <em>fixed</em> amount of memory no matter how often <code>Add()</code> is called.</p>
+      </section>
+
+      <section>
+        <h2 id="attempt-3-time-bucketed">Attempt 3: A Time-Bucketed Design</h2>
+        <p>Both of the previous implementations had a small bug: because <code>time_t</code> stores an integral number of seconds, <code>MinuteCount()</code> actually returns somewhere between 59 and 60 seconds worth of data, depending on when exactly you call it (on average, 59.5 seconds worth — a negligible error, but an error nonetheless).</p>
+        <p>We could fix this by using subsecond granularity, but interestingly, most applications using a <code>MinuteHourCounter</code> don't need that level of accuracy in the first place. We'll exploit this fact to design a new <code>MinuteHourCounter</code> that's much faster and uses less space — a trade-off of precision for performance that will be well worth it.</p>
+        <p>The key idea is to <em>bucket</em> all the events within a small time window together, and summarize those events with a single total. For instance, the events over the past minute could be inserted into 60 discrete buckets, each 1 second wide; the events over the past hour into 60 discrete buckets, each 1 minute wide.</p>
+
+        <div class="diagram">
+          <div class="bucket-row">
+            <div class="bucket">1:00</div><div class="bucket">1:01</div><div class="bucket">1:02</div>
+            <div class="bucket" style="opacity:.4;">⋯</div>
+            <div class="bucket">1:57</div><div class="bucket filled">1:58</div><div class="bucket current">1:59</div>
+          </div>
+          <p class="diagram-caption">60 buckets, each 60 seconds wide. The highlighted bucket is the one currently being filled at, say, 1:59:15pm — accurate to 1 part in 60.</p>
+        </div>
+
+        <p>If more precision is needed, more buckets can be used in exchange for a larger memory footprint. But the important thing is that this design has a fixed, predictable memory usage.</p>
+
+        <h3 id="implementing-time-bucketed">Implementing the Time-Bucketed Design</h3>
+        <p>Implementing this design with just one class would create a lot of intricate code that's hard to wrap your head around. Instead, following our advice from <a href="ch11.html">Chapter 11</a>, we're going to create separate classes to handle the different parts of this problem.</p>
+        <p>First, a class to keep track of the counts for a single time span (like the last hour). We'll call it a <code>TrailingBucketCounter</code> — essentially a generic version of <code>MinuteHourCounter</code> that handles only one time span:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// A class that keeps counts for the past N buckets of time.
+class TrailingBucketCounter {
+  public:
+    // Example: TrailingBucketCounter(30, 60) tracks the last 30 minute-buckets of time.
+    TrailingBucketCounter(int num_buckets, int secs_per_bucket);
+
+    void Add(int count, time_t now);
+
+    // Return the total count over the last num_buckets worth of time
+    int TrailingCount(time_t now);
+};</code></pre>
+        </div>
+
+        <p>You might wonder why <code>Add()</code> and <code>TrailingCount()</code> require the current time as an argument — wouldn't it be easier if those methods just computed <code>time()</code> themselves? Passing in the current time has a couple of benefits: it makes <code>TrailingBucketCounter</code> a "clockless" class, which is easier to test and less bug-prone, and it keeps all the calls to <code>time()</code> inside <code>MinuteHourCounter</code> — with time-sensitive systems, it helps if you can put all the calls to get the time in one place.</p>
+        <p>Assuming <code>TrailingBucketCounter</code> was already implemented, <code>MinuteHourCounter</code> is easy to implement:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class MinuteHourCounter {
+    TrailingBucketCounter minute_counts;
+    TrailingBucketCounter hour_counts;
+
+  public:
+    MinuteHourCounter() :
+        minute_counts(/* num_buckets = */ 60, /* secs_per_bucket = */ 1),
+        hour_counts( /* num_buckets = */ 60, /* secs_per_bucket = */ 60) {
+    }
+
+    void Add(int count) {
+        time_t now = time();
+        minute_counts.Add(count, now);
+        hour_counts.Add(count, now);
+    }
+
+    int MinuteCount() {
+        time_t now = time();
+        return minute_counts.TrailingCount(now);
+    }
+
+    int HourCount() {
+        time_t now = time();
+        return hour_counts.TrailingCount(now);
+    }
+};</code></pre>
+        </div>
+
+        <p>This code is much more readable, and also more flexible — increasing the number of buckets to improve precision would be an easy change.</p>
+
+        <h3 id="implementing-trailing-bucket-counter">Implementing TrailingBucketCounter</h3>
+        <p>Now all that's left is to implement the <code>TrailingBucketCounter</code> class. Once again, we'll create a helper class to break down this problem further: a <code>ConveyorQueue</code> whose job is to deal with the underlying counts and their totals. <code>TrailingBucketCounter</code> can then focus on the task of moving the <code>ConveyorQueue</code> according to how much time has elapsed.</p>
+        <p>Here is the <code>ConveyorQueue</code> interface:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// A queue with a maximum number of slots, where old data "falls off" the end.
+class ConveyorQueue {
+    ConveyorQueue(int max_items);
+
+    // Increment the value at the back of the queue.
+    void AddToBack(int count);
+
+    // Each value in the queue is shifted forward by 'num_shifted'.
+    // New items are initialized to 0.
+    // Oldest items will be removed so there are &lt;= max_items.
+    void Shift(int num_shifted);
+
+    // Return the total value of all items currently in the queue.
+    int TotalSum();
+};</code></pre>
+        </div>
+
+        <p>Assuming this class was implemented, look how easy <code>TrailingBucketCounter</code> is to implement:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>class TrailingBucketCounter {
+    ConveyorQueue buckets;
+    const int secs_per_bucket;
+    time_t last_update_time; // the last time Update() was called
+
+    // Calculate how many buckets of time have passed and Shift() accordingly.
+    void Update(time_t now) {
+        int current_bucket = now / secs_per_bucket;
+        int last_update_bucket = last_update_time / secs_per_bucket;
+
+        buckets.Shift(current_bucket - last_update_bucket);
+        last_update_time = now;
+    }
+
+  public:
+    TrailingBucketCounter(int num_buckets, int secs_per_bucket) :
+        buckets(num_buckets),
+        secs_per_bucket(secs_per_bucket) {
+    }
+
+    void Add(int count, time_t now) {
+        Update(now);
+        buckets.AddToBack(count);
+    }
+
+    int TrailingCount(time_t now) {
+        Update(now);
+        return buckets.TotalSum();
+    }
+};</code></pre>
+        </div>
+
+        <p>This breakdown into two classes is another instance of "one task at a time" — we could have done without <code>ConveyorQueue</code> and implemented everything directly inside <code>TrailingBucketCounter</code>, but this way the code is easier to digest.</p>
+
+        <h3 id="implementing-conveyor-queue">Implementing ConveyorQueue</h3>
+        <p>Now all that's left is to implement the <code>ConveyorQueue</code> class:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// A queue with a maximum number of slots, where old data gets shifted off the end.
+class ConveyorQueue {
+    queue&lt;int&gt; q;
+    int max_items;
+    int total_sum; // sum of all items in q
+
+  public:
+    ConveyorQueue(int max_items) : max_items(max_items), total_sum(0) {
+    }
+
+    int TotalSum() {
+        return total_sum;
+    }
+
+    void Shift(int num_shifted) {
+        // In case too many items shifted, just clear the queue.
+        if (num_shifted &gt;= max_items) {
+            q = queue&lt;int&gt;(); // clear the queue
+            total_sum = 0;
+            return;
+        }
+
+        // Push all the needed zeros.
+        while (num_shifted &gt; 0) {
+            q.push(0);
+            num_shifted--;
+        }
+
+        // Let all the excess items fall off.
+        while (q.size() &gt; max_items) {
+            total_sum -= q.front();
+            q.pop();
+        }
+    }
+
+    void AddToBack(int count) {
+        if (q.empty()) Shift(1); // Make sure q has at least 1 item.
+        q.back() += count;
+        total_sum += count;
+    }
+};</code></pre>
+        </div>
+
+        <p>Now we're done! We have a <code>MinuteHourCounter</code> that's fast and memory-efficient, plus a more flexible <code>TrailingBucketCounter</code> that's easily reusable — it would be pretty easy to create a more versatile <code>RecentCounter</code> that can count a wide range of intervals, such as the last day or last ten minutes.</p>
+      </section>
+
+      <section>
+        <h2 id="comparing-solutions">Comparing the Three Solutions</h2>
+        <p>Let's compare the solutions we've looked at in this chapter, assuming a high-traffic use case of 100 <code>Add()</code> calls/sec:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Solution</th><th>Lines of code</th><th>Cost per HourCount()</th><th>Memory use</th><th>Error in HourCount()</th></tr></thead>
+            <tbody>
+              <tr><td>Naive solution</td><td>33</td><td>O(#events-per-hour) (~3.6 million)</td><td>unbounded</td><td>1 part per 3600</td></tr>
+              <tr><td>Conveyor belt design</td><td>55</td><td>O(1)</td><td>O(#events-per-hour) (~5MB)</td><td>1 part per 3600</td></tr>
+              <tr><td>Time-bucketed design (60 buckets)</td><td>98</td><td>O(1)</td><td>O(#buckets) (~500 bytes)</td><td>1 part per 60</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Notice that the total amount of code for our final three-class solution is more than for any of the other attempts. However, the performance is far superior, and the design is more flexible. Also, each class individually is much easier to read. This is always a positive change: <strong>having 100 lines that are all easy to read is better than 50 lines that aren't.</strong></p>
+        <p>Sometimes, breaking a problem into multiple classes can introduce interclass complexity that a one-class solution wouldn't have. In this case, though, there's a simple "linear" chain of use from one class to the next, and only one of the classes is exposed to end users. Overall, the benefits of breaking this problem down make this a win.</p>
+      </section>
+
+      <section>
+        <h2 id="ch15-summary">Summary</h2>
+        <p>Let's review the steps we went through to get to the final <code>MinuteHourCounter</code> design. The process is typical of how other pieces of code evolve.</p>
+        <p>First, we started by coding a naive solution. This helped us realize two design challenges: speed and memory use. Next, we tried a "conveyor belt" design. This design improved the speed and memory use but still wasn't good enough for high-performance applications, and it was very inflexible.</p>
+        <p>Our final design solved the previous problems by breaking things down into subproblems:</p>
+
+        <div class="recap">
+          <h4>The three classes, bottom-up</h4>
+          <ul>
+            <li><strong>ConveyorQueue</strong> — a maximum-length queue that can be "shifted" and maintains its total sum.</li>
+            <li><strong>TrailingBucketCounter</strong> — moves the <code>ConveyorQueue</code> according to how much time has elapsed and maintains the count of a single (latest) time interval, with a given precision.</li>
+            <li><strong>MinuteHourCounter</strong> — simply contains two <code>TrailingBucketCounter</code>s, one for the minute count and one for the hour count.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

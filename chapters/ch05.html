@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 5: Knowing What to Comment · The Art of Readable Code</title>
+<meta name="description" content="What not to comment, recording your thoughts as you code, and putting yourself in the reader's shoes." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch05";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part I · Surface-Level Improvements<span class="sep">/</span>Chapter 5</p>
+      <h1>Knowing What to Comment</h1>
+      <p class="lead">You might think the purpose of commenting is to "explain what the code does." That's only a small part of it — the real job is transferring what was in your head onto the page.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>The purpose of commenting is to help the reader know as much as the writer did.</p>
+      </div>
+
+      <p>When you're writing code, you have a lot of valuable information in your head. When other people read your code, that information is lost &mdash; all they have is the code in front of them. This chapter is organized into three areas: knowing what <em>not</em> to comment, recording your thoughts as you code, and putting yourself in the readers' shoes to imagine what they'll need to know.</p>
+
+      <section>
+        <h2 id="what-not-to-comment">What NOT to Comment</h2>
+        <p>Reading a comment takes time away from reading the actual code, and each comment takes up space on the screen. That is, it better be worth it. So where do you draw the line between a worthless comment and a good one?</p>
+        <p>All of the comments in this code are worthless:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// The class definition for Account
+class Account {
+  public:
+    // Constructor
+    Account();
+
+    // Set the profit member to a new value
+    void SetProfit(double profit);
+
+    // Return the profit from this Account
+    double GetProfit();
+};</code></pre>
+        </div>
+
+        <p>These comments are worthless because they don't provide any new information or help the reader understand the code better.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Don't comment on facts that can be derived quickly from the code itself.</p>
+        </div>
+
+        <p>The word "quickly" is an important distinction, though. Consider the comment for this Python code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># remove everything after the second '*'
+name = '*'.join(line.split('*')[:2])</code></pre>
+        </div>
+
+        <p>Technically, this comment doesn't present any "new information" either. If you look at the code itself, you'll eventually figure out what it's doing. But for most programmers, reading the commented code is much faster than understanding the code without it.</p>
+
+        <h3 id="dont-comment-just-to-comment">Don't Comment Just for the Sake of Commenting</h3>
+        <p>Some professors require their students to have a comment for each function in their homework code. As a result, some programmers feel guilty about leaving a function naked without comments and end up rewriting the function's name and arguments in sentence form:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Find the Node in the given subtree, with the given name, using the given depth.
+Node* FindNodeInSubtree(Node* subtree, string name, int depth);</code></pre>
+        </div>
+
+        <p>This one falls into the "worthless comments" category &mdash; the function's declaration and the comment are virtually the same. This comment should be either removed or improved. If you want to have a comment here, it might as well elaborate on more important details:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Find a Node with the given 'name' or return NULL.
+// If depth &lt;= 0, only 'subtree' is inspected.
+// If depth == N, only 'subtree' and N levels below are inspected.
+Node* FindNodeInSubtree(Node* subtree, string name, int depth);</code></pre>
+        </div>
+
+        <h3 id="dont-comment-bad-names">Don't Comment Bad Names — Fix the Names Instead</h3>
+        <p>A comment shouldn't have to make up for a bad name. For example, here's an innocent-looking comment for a function named <code>CleanReply()</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Enforce limits on the Reply as stated in the Request,
+// such as the number of items returned, or total byte size, etc.
+void CleanReply(Request request, Reply reply);</code></pre>
+        </div>
+
+        <p>Most of the comment is simply explaining what "clean" means. Instead, the phrase "enforce limits" should be moved into the function name:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Make sure 'reply' meets the count/byte/etc. limits from the 'request'
+void EnforceLimitsFromRequest(Request request, Reply reply);</code></pre>
+        </div>
+
+        <p>This function name is more "self-documenting." A good name is better than a good comment because it will be seen everywhere the function is used. Here is another example of a comment for a poorly named function:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Releases the handle for this key. This doesn't modify the actual registry.
+void DeleteRegistry(RegistryKey* key);</code></pre>
+        </div>
+
+        <p>The name <code>DeleteRegistry()</code> sounds like a dangerous function (it <em>deletes</em> the registry?!). Instead, we could use a more self-documenting name like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void ReleaseRegistryHandle(RegistryKey* key);</code></pre>
+        </div>
+
+        <p>In general, you don't want "crutch comments" &mdash; comments that are trying to make up for the unreadability of the code. Coders often state this rule as <strong>good code &gt; bad code + good comments</strong>.</p>
+      </section>
+
+      <section>
+        <h2 id="recording-your-thoughts">Recording Your Thoughts</h2>
+        <p>Now that you know what <em>not</em> to comment, let's discuss what <em>should</em> be commented (but often isn't). A lot of good comments can come out of simply "recording your thoughts" &mdash; that is, the important thoughts you had as you were writing the code.</p>
+
+        <h3 id="director-commentary">Include "Director Commentary"</h3>
+        <p>Movies often have a "director commentary" track where the filmmakers give their insights and tell stories to help you understand how the film was made. Similarly, you should include comments to record valuable insights about the code.</p>
+        <p>Here's an example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Surprisingly, a binary tree was 40% faster than a hash table for this data.
+// The cost of computing a hash was more than the left/right comparisons.</code></pre>
+        </div>
+
+        <p>This comment teaches the reader something and stops any would-be optimizer from wasting their time. Here's another example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// This heuristic might miss a few words. That's OK; solving this 100% is hard.</code></pre>
+        </div>
+
+        <p>Without this comment, the reader might think there's a bug and might waste time trying to come up with test cases that make it fail, or go off and try to fix the bug. A comment can also explain why the code isn't in great shape:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// This class is getting messy. Maybe we should create a 'ResourceNode' subclass to
+// help organize things.</code></pre>
+        </div>
+
+        <p>This comment acknowledges that the code is messy but also encourages the next person to fix it (with specifics on how to get started). Without the comment, many readers would be intimidated by the messy code and afraid to touch it.</p>
+
+        <h3 id="comment-flaws">Comment the Flaws in Your Code</h3>
+        <p>Code is constantly evolving and is bound to have flaws along the way. Don't be embarrassed to document those flaws. For example, noting when improvements should be made:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// TODO: use a faster algorithm</code></pre>
+        </div>
+
+        <p>or when code is incomplete:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// TODO(dustin): handle other image formats besides JPEG</code></pre>
+        </div>
+
+        <p>There are a number of markers that have become popular among programmers:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Marker</th><th>Typical meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>TODO:</code></td><td>Stuff I haven't gotten around to yet</td></tr>
+              <tr><td><code>FIXME:</code></td><td>Known-broken code here</td></tr>
+              <tr><td><code>HACK:</code></td><td>Admittedly inelegant solution to a problem</td></tr>
+              <tr><td><code>XXX:</code></td><td>Danger! Major problem here</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Your team might have specific conventions for when/if to use these markers. The important thing is that you should always feel free to comment on your thoughts about how the code should change in the future.</p>
+
+        <h3 id="comment-constants">Comment on Your Constants</h3>
+        <p>When defining a constant, there is often a "story" for what that constant does or why it has that specific value. For example, you might see this constant in your code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>NUM_THREADS = 8</code></pre>
+        </div>
+
+        <p>It may not seem like this line needs a comment, but it's likely that the programmer who chose it knows more about it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>NUM_THREADS = 8  # as long as it's &gt;= 2 * num_processors, that's good enough.</code></pre>
+        </div>
+
+        <p>Now the person reading the code has some guidance on how to adjust that value. Or sometimes the exact value of a constant isn't important at all &mdash; a comment to this effect is still useful:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Impose a reasonable limit - no human can read that much anyway.
+const int MAX_RSS_SUBSCRIPTIONS = 1000;</code></pre>
+        </div>
+
+        <p>Sometimes it's a value that's been highly tuned, and probably shouldn't be adjusted much:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>image_quality = 0.72;  // users thought 0.72 gave the best size/quality tradeoff</code></pre>
+        </div>
+
+        <p>In our experience, most constants could be improved by adding a comment. It's just a matter of jotting down what you were thinking about when you decided on that constant's value.</p>
+      </section>
+
+      <section>
+        <h2 id="readers-shoes">Put Yourself in the Reader's Shoes</h2>
+        <p>A general technique we use throughout this book is to imagine what your code looks like to an outsider &mdash; someone who isn't as intimately familiar with your project as you are. This technique is especially useful to help you recognize what needs commenting.</p>
+
+        <h3 id="anticipating-questions">Anticipating Likely Questions</h3>
+        <p>When someone else reads your code, there are parts likely to make them think, <em>Huh? What's this all about?</em> Your job is to comment those parts. For example, take a look at the definition of <code>Clear()</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>struct Recorder {
+    vector&lt;float&gt; data;
+    ...
+    void Clear() {
+        vector&lt;float&gt;().swap(data);  // Huh? Why not just data.clear()?
+    }
+};</code></pre>
+        </div>
+
+        <p>When most C++ programmers see this code, they think, <em>Why didn't he just do <code>data.clear()</code> instead of swapping with an empty vector?</em> Well, it turns out that this is the only way to force a vector to truly relinquish its memory to the memory allocator. It's a C++ detail that isn't well known. The bottom line is that it should be commented:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Force vector to relinquish its memory (look up "STL swap trick")
+vector&lt;float&gt;().swap(data);</code></pre>
+        </div>
+
+        <h3 id="advertising-pitfalls">Advertising Likely Pitfalls</h3>
+        <p>When documenting a function or class, a good question to ask yourself is, <em>What is surprising about this code? How might it be misused?</em> Basically, you want to "think ahead" and anticipate the problems that people might run into when using your code.</p>
+        <p>For example, suppose you wrote a function that sends an email to a given user:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void SendEmail(string to, string subject, string body);</code></pre>
+        </div>
+
+        <p>The implementation of this function involves connecting to an external email service, which might take up to a whole second, or possibly longer. Someone who is writing a web application might not realize this and mistakenly call this function while handling an HTTP request. To prevent this likely mishap, you should comment on this "implementation detail":</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Calls an external service to deliver email. (Times out after 1 minute.)
+void SendEmail(string to, string subject, string body);</code></pre>
+        </div>
+
+        <p>Here is another example: suppose you have a <code>FixBrokenHtml()</code> function that attempts to rewrite broken HTML by inserting missing closing tags. The function works great, except that its running time blows up when there are deeply nested and unmatched tags. Rather than let the user discover this later on his own, it's better to announce this upfront:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># Runtime is O(number_tags * average_tag_depth), so watch out for badly nested inputs.
+def FixBrokenHtml(html): ...</code></pre>
+        </div>
+
+        <h3 id="big-picture-comments">"Big Picture" Comments</h3>
+        <p>One of the hardest things for a new team member to understand is the "big picture" &mdash; how classes interact, how data flows through the whole system, and where the entry points are. The person who designed the system often forgets to comment about this stuff because he's so intimately involved with it.</p>
+        <p>Consider this thought experiment: someone new just joined your team, she's sitting next to you, and you need to get her familiar with the codebase. As you're giving her a tour of the codebase, you might point out certain files or classes and say things like "This is the glue code between our business logic and the database" or "This class looks complicated, but it's really just a smart cache." This is exactly the type of information that should be included as high-level comments. Here's a simple example of a file-level comment:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// This file contains helper functions that provide a more convenient interface to our
+// file system. It handles file permissions and other nitty-gritty details.</code></pre>
+        </div>
+
+        <p>Don't get overwhelmed by the thought that you have to write extensive, formal documentation. <strong>A few well-chosen sentences are better than nothing at all.</strong></p>
+
+        <h3 id="summary-comments">Summary Comments</h3>
+        <p>Even deep inside a function, it's a good idea to comment on the "bigger picture." Here's an example of a comment that neatly summarizes the low-level code below it:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># Find all the items that customers purchased for themselves.
+for customer_id in all_customers:
+    for sale in all_sales[customer_id].sales:
+        if sale.recipient == customer_id:
+            ...</code></pre>
+        </div>
+
+        <p>Without this comment, reading each line of code is a bit of a mystery. It's especially helpful to have these summary comments in longer functions where there are a few large "chunks" inside:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def GenerateUserReport():
+    # Acquire a lock for this user
+    ...
+    # Read user's info from the database
+    ...
+    # Write info to a file
+    ...
+    # Release the lock for this user</code></pre>
+        </div>
+
+        <p>These comments also act as a bulleted summary of what the function does, so the reader can get the gist of what the function does before diving into details. (If these chunks are easily separable, you might just make them functions of their own &mdash; good code is still better than bad code with good comments.)</p>
+
+        <div class="box-aside">
+          <h4>Should You Comment the What, the Why, or the How?</h4>
+          <p>You may have heard advice like, "Comment the <em>why</em>, not the <em>what</em> (or the how)." Although catchy, we feel these statements are too simplistic and mean different things to different people.</p>
+          <p>Our advice is to do whatever helps the reader understand the code more easily. This may involve commenting the <em>what</em>, the <em>how</em>, or the <em>why</em> (or all three).</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="writers-block">Final Thoughts — Getting Over Writer's Block</h2>
+        <p>A lot of coders don't like to write comments because it feels like a lot of work to write a good one. When writers have this sort of "writer's block," the best solution is to just start writing. So the next time you're hesitating to write a comment, just go ahead and comment what you're thinking, however half-baked it may be.</p>
+        <p>For example, suppose you're working on a function and think to yourself, <em>Oh crap, this stuff will get tricky if there are ever duplicates in this list.</em> Just write that down:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Oh crap, this stuff will get tricky if there are ever duplicates in this list.</code></pre>
+        </div>
+
+        <p>See, was that so hard? It's actually not that bad of a comment &mdash; certainly better than nothing. The language is a little vague though. To fix it, we can just go through each phrase and replace it with something more specific:</p>
+        <ul>
+          <li>By "oh crap," you really mean "Careful: this is something to watch out for."</li>
+          <li>By "this stuff," you mean "the code that's handling this input."</li>
+          <li>By "will get tricky," you mean "will be hard to implement."</li>
+        </ul>
+        <p>The new comment might be:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Plaintext</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Careful: this code doesn't handle duplicates in the list (because that's hard to do)</code></pre>
+        </div>
+
+        <p>Notice that we've broken down the task of writing a comment into these simpler steps: (1) write down whatever comment is on your mind, (2) read the comment and see what needs to be improved, (3) make improvements. As you comment more often, you'll find that the quality of comments from step 1 gets better and better and eventually might not need fixing at all.</p>
+      </section>
+
+      <section>
+        <h2 id="ch05-summary">Summary</h2>
+        <p>The purpose of a comment is to help the reader know what the writer knew when writing the code. This whole chapter is about realizing all the not-so-obvious nuggets of information you have about the code and writing those down.</p>
+
+        <div class="recap">
+          <h4>What not to comment</h4>
+          <ul>
+            <li>Facts that can be quickly derived from the code itself.</li>
+            <li>"Crutch comments" that make up for bad code (such as a bad function name) — fix the code instead.</li>
+          </ul>
+        </div>
+
+        <div class="recap">
+          <h4>Thoughts you should be recording</h4>
+          <ul>
+            <li>Insights about why code is one way and not another ("director commentary").</li>
+            <li>Flaws in your code, by using markers like <code>TODO:</code> or <code>XXX:</code>.</li>
+            <li>The "story" for how a constant got its value.</li>
+          </ul>
+        </div>
+
+        <div class="recap">
+          <h4>Put yourself in the reader's shoes</h4>
+          <ul>
+            <li>Anticipate which parts of your code will make readers say "Huh?" and comment those.</li>
+            <li>Document any surprising behavior an average reader wouldn't expect.</li>
+            <li>Use "big picture" comments at the file/class level to explain how all the pieces fit together.</li>
+            <li>Summarize blocks of code with comments so that the reader doesn't get lost in the details.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

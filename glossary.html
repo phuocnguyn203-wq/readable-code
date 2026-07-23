@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glossary &amp; Term Index · The Art of Readable Code</title>
+<meta name="description" content="An A-to-Z index of every major concept in The Art of Readable Code, linking each term back to the chapter and section that covers it." />
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+<style>
+  .glossary dt { font-weight: 700; color: #fff; margin-top: 1.1rem; font-size: 1.02rem; }
+  :root[data-theme="light"] .glossary dt { color:#201a10; }
+  .glossary dd { margin: 0.25rem 0 0; color: var(--text-dim); padding-left: 0; }
+  .glossary dd a { white-space: nowrap; margin-left: 0.35rem; }
+  .letter-jump { display:flex; flex-wrap:wrap; gap:.4rem; margin: 1.5rem 0 2.5rem; position:sticky; top:calc(var(--topbar-h) + 12px); z-index: 5; background: var(--bg); padding: .6rem 0; }
+  .letter-jump a { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; border:1px solid var(--border); border-radius:6px; color:var(--text-dim); font-weight:600; font-size:0.85rem; background:var(--bg-elevated); }
+  .letter-jump a:hover { background:var(--bg-hover); color:var(--text); text-decoration:none; border-color:var(--border-strong); }
+</style>
+</head>
+<body>
+<script>window.ROOT = "./"; window.PAGE_ID = "glossary";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content glossary">
+      <p class="eyebrow"><a href="index.html">Home</a><span class="sep">/</span>Quick Reference</p>
+      <h1>Glossary &amp; Term Index</h1>
+      <p class="lead">An A-to-Z map of every major concept in the book. Each term links straight to the section that explains it — think of it as the book's index, rebuilt as navigation instead of page numbers.</p>
+
+      <nav class="letter-jump" aria-label="Jump to letter">
+        <a href="#letter-a">A</a><a href="#letter-b">B</a><a href="#letter-c">C</a><a href="#letter-d">D</a><a href="#letter-e">E</a><a href="#letter-f">F</a><a href="#letter-g">G</a><a href="#letter-h">H</a><a href="#letter-i">I</a><a href="#letter-l">L</a><a href="#letter-m">M</a><a href="#letter-n">N</a><a href="#letter-o">O</a><a href="#letter-p">P</a><a href="#letter-q">Q</a><a href="#letter-r">R</a><a href="#letter-s">S</a><a href="#letter-t">T</a><a href="#letter-u">U</a><a href="#letter-v">V</a><a href="#letter-w">W</a><a href="#letter-y">Y</a>
+      </nav>
+
+      <section>
+        <h2 id="letter-a">A</h2>
+        <dl>
+          <dt>Abstract vs. concrete names</dt>
+          <dd>Prefer names that describe exactly what something does (<code>CanListenOnPort()</code>) over vague ones (<code>ServerCanStart()</code>). <a href="chapters/ch02.html#concrete-vs-abstract">Ch. 2 →</a></dd>
+
+          <dt>Acronyms and abbreviations</dt>
+          <dd>Only safe if a new teammate would understand them without help. <a href="chapters/ch02.html#acronyms-and-abbreviations">Ch. 2 →</a></dd>
+
+          <dt>Aesthetics</dt>
+          <dd>Consistent layout, column alignment, and meaningful ordering make code easier to skim. <a href="chapters/ch04.html">Ch. 4 →</a></dd>
+
+          <dt>Ambiguous pronouns</dt>
+          <dd>"It" and "this" in comments should be filled in explicitly whenever there's any chance of confusion. <a href="chapters/ch06.html#ambiguous-pronouns">Ch. 6 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-b">B</h2>
+        <dl>
+          <dt>begin / end</dt>
+          <dd>The idiomatic name pair for an inclusive/exclusive range. <a href="chapters/ch03.html#begin-end">Ch. 3 →</a></dd>
+
+          <dt>Big picture comments</dt>
+          <dd>File- or class-level comments that explain how the pieces fit together, for a reader seeing the code for the first time. <a href="chapters/ch05.html#readers-shoes">Ch. 5 →</a></dd>
+
+          <dt>Booleans, naming</dt>
+          <dd>Use <code>is</code>, <code>has</code>, <code>can</code>, or <code>should</code>, and avoid negated names like <code>disable_ssl</code>. <a href="chapters/ch03.html#naming-booleans">Ch. 3 →</a></dd>
+
+          <dt>Bottom-up / top-down programming</dt>
+          <dd>Two complementary strategies for building general-purpose code underneath your project-specific logic. <a href="chapters/ch10.html#lots-of-general-purpose-code">Ch. 10 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-c">C</h2>
+        <dl>
+          <dt>Cache, minimal</dt>
+          <dd>A one-item cache can capture most of the benefit of a full LRU cache with a fraction of the code. <a href="chapters/ch13.html#example-adding-cache">Ch. 13 →</a></dd>
+
+          <dt>Codebase size</dt>
+          <dd>Complexity grows faster than codebase size — keep utilities general and prune unused code. <a href="chapters/ch13.html#keeping-codebase-small">Ch. 13 →</a></dd>
+
+          <dt>Column alignment</dt>
+          <dd>Lining up arguments or fields into visual columns makes lists easy to scan (and typos easy to spot). <a href="chapters/ch04.html#column-alignment">Ch. 4 →</a></dd>
+
+          <dt>Comments, what to write</dt>
+          <dd>Record insights, flaws, and the "story" behind constants — not facts obvious from the code. <a href="chapters/ch05.html">Ch. 5 →</a></dd>
+
+          <dt>Comments, precision</dt>
+          <dd>Comments should have a high information-to-space ratio: precise, unambiguous, and dense. <a href="chapters/ch06.html">Ch. 6 →</a></dd>
+
+          <dt>Concrete names</dt>
+          <dd>See <em>Abstract vs. concrete names</em>. <a href="chapters/ch02.html#concrete-vs-abstract">Ch. 2 →</a></dd>
+
+          <dt>Conditional expression (ternary <code>?:</code>)</dt>
+          <dd>Fine for the simplest choices; an if/else is more natural for anything bigger. <a href="chapters/ch07.html#ternary-operator">Ch. 7 →</a></dd>
+
+          <dt>Control flow variables</dt>
+          <dd>Flags like <code>done = true</code> that only steer execution can usually be replaced with <code>break</code>/<code>return</code>. <a href="chapters/ch09.html#eliminating-control-flow-variables">Ch. 9 →</a></dd>
+
+          <dt>ConveyorQueue / Conveyor belt design</dt>
+          <dd>A fixed-size queue that "shifts" old data off the end while maintaining a running total. <a href="chapters/ch15.html#attempt-2-conveyor-belt">Ch. 15 →</a></dd>
+
+          <dt>Corner cases in comments</dt>
+          <dd>A well-chosen input/output example can answer more questions than a paragraph of prose. <a href="chapters/ch06.html#input-output-examples">Ch. 6 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-d">D</h2>
+        <dl>
+          <dt>Declarations, organizing into blocks</dt>
+          <dd>Group related methods/fields with header comments instead of one long undifferentiated list. <a href="chapters/ch04.html#organize-declarations">Ch. 4 →</a></dd>
+
+          <dt>De Morgan's laws</dt>
+          <dd>Distribute the <code>not</code> and swap <code>and</code>/<code>or</code> to simplify negated boolean expressions. <a href="chapters/ch08.html#de-morgans-laws">Ch. 8 →</a></dd>
+
+          <dt>do/while loops</dt>
+          <dd>Generally avoid them — the loop condition reads more naturally "up front," as a plain <code>while</code>. <a href="chapters/ch07.html#avoid-do-while">Ch. 7 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-e">E</h2>
+        <dl>
+          <dt>Eliminating variables</dt>
+          <dd>Useless temporaries, intermediate results, and control-flow flags can often be removed entirely. <a href="chapters/ch09.html#eliminating-variables">Ch. 9 →</a></dd>
+
+          <dt>Error messages (in tests)</dt>
+          <dd>A failing assertion should tell you the input, expected output, and actual output — not just "assertion failed." <a href="chapters/ch14.html#making-error-messages-readable">Ch. 14 →</a></dd>
+
+          <dt>Explaining variables</dt>
+          <dd>A variable introduced purely to name a subexpression, e.g. <code>username = line.split(':')[0]</code>. <a href="chapters/ch08.html#explaining-variables">Ch. 8 →</a></dd>
+
+          <dt>Extracting unrelated subproblems</dt>
+          <dd>Pull generic, self-contained logic (geometry, string cleanup, caching) out into its own well-named function. <a href="chapters/ch10.html">Ch. 10 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-f">F</h2>
+        <dl>
+          <dt><code>filter()</code>, ambiguity of</dt>
+          <dd>Does it mean "keep" or "remove"? Prefer <code>select()</code> / <code>exclude()</code>. <a href="chapters/ch03.html#example-filter">Ch. 3 →</a></dd>
+
+          <dt>first / last</dt>
+          <dd>The idiomatic name pair for an inclusive range, where both ends belong to the range. <a href="chapters/ch03.html#first-last">Ch. 3 →</a></dd>
+
+          <dt>Flow of execution</dt>
+          <dd>Threads, signal handlers, exceptions, and virtual methods can all obscure what code runs when. <a href="chapters/ch07.html#follow-flow-of-execution">Ch. 7 →</a></dd>
+
+          <dt>Formatting names (CamelCase, <code>k</code>-prefix, trailing underscore)</dt>
+          <dd>Consistent capitalization and punctuation act like a form of syntax highlighting. <a href="chapters/ch02.html#name-formatting">Ch. 2 →</a></dd>
+
+          <dt>Fundamental Theorem of Readability</dt>
+          <dd>Code should be written to minimize the time it takes someone else to understand it. <a href="chapters/ch01.html#fundamental-theorem">Ch. 1 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-g">G</h2>
+        <dl>
+          <dt>Generic names (<code>tmp</code>, <code>retval</code>, <code>foo</code>)</dt>
+          <dd>Fine when brevity <em>is</em> the point (a swap temp, a loop index) — a cop-out everywhere else. <a href="chapters/ch02.html#avoid-generic-names">Ch. 2 →</a></dd>
+
+          <dt><code>get*()</code> naming convention</dt>
+          <dd>Readers assume "get" methods are cheap accessors — don't attach one to an expensive computation. <a href="chapters/ch03.html#example-get">Ch. 3 →</a></dd>
+
+          <dt>Global variables</dt>
+          <dd>Hard to test and hard to reason about — shrink every variable's scope as far as it will go. <a href="chapters/ch09.html#shrink-scope">Ch. 9 →</a></dd>
+
+          <dt><code>goto</code></dt>
+          <dd>Mostly avoidable; the least harmful use is a single forward jump to cleanup code at the bottom of a function. <a href="chapters/ch07.html#the-infamous-goto">Ch. 7 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-h">H</h2>
+        <dl>
+          <dt>Hungarian notation</dt>
+          <dd>A formal system of type-prefixing names (<code>pszBuffer</code>); this book advocates a looser, informal version of the same idea. <a href="chapters/ch02.html#encoding-other-attributes">Ch. 2 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-i">I</h2>
+        <dl>
+          <dt>if/else, order of blocks</dt>
+          <dd>Handle the positive, simpler, or more "interesting" case first when those criteria don't conflict. <a href="chapters/ch07.html#order-of-if-else">Ch. 7 →</a></dd>
+
+          <dt>Inclusive / exclusive ranges</dt>
+          <dd>See <em>first / last</em> and <em>begin / end</em>. <a href="chapters/ch03.html#first-last">Ch. 3 →</a></dd>
+
+          <dt>Information-dense words</dt>
+          <dd>Words like "heuristic" or "canonicalize" compress a paragraph of explanation into one word. <a href="chapters/ch06.html#information-dense-words">Ch. 6 →</a></dd>
+
+          <dt>Interfaces, simplifying / reshaping</dt>
+          <dd>Wrap an ugly or mismatched interface (like <code>document.cookie</code>) in a clean function of your own. <a href="chapters/ch10.html#simplifying-existing-interface">Ch. 10 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-l">L</h2>
+        <dl>
+          <dt>Libraries, knowing your</dt>
+          <dd>Spend 15 minutes occasionally skimming your standard library's API — reused code beats new code. <a href="chapters/ch13.html#familiar-with-libraries">Ch. 13 →</a></dd>
+
+          <dt>Limits, naming (<code>min_</code> / <code>max_</code>)</dt>
+          <dd>Prefixing a limit's name removes "up to" vs. "up to and including" ambiguity. <a href="chapters/ch03.html#min-max">Ch. 3 →</a></dd>
+
+          <dt>Loop iterators, naming</dt>
+          <dd><code>i</code>, <code>j</code>, <code>k</code> are fine alone, but <code>ci</code>/<code>mi</code>/<code>ui</code> can make a mismatched-index bug visible. <a href="chapters/ch02.html#loop-iterators">Ch. 2 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-m">M</h2>
+        <dl>
+          <dt>Macros for simplifying repetition</dt>
+          <dd>A narrow, disciplined use case where a C++ macro can improve readability. <a href="chapters/ch08.html#another-creative-way">Ch. 8 →</a></dd>
+
+          <dt>Minilanguages (in tests)</dt>
+          <dd>A tiny custom string format (like comma-separated scores) can compress a whole test to one line. <a href="chapters/ch14.html#minilanguages">Ch. 14 →</a></dd>
+
+          <dt>MinuteHourCounter</dt>
+          <dd>The book's running case study in balancing readability, memory, and speed. <a href="chapters/ch15.html">Ch. 15 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-n">N</h2>
+        <dl>
+          <dt>Named function parameter comments</dt>
+          <dd><code>Connect(/* timeout_ms = */ 10, /* use_encryption = */ false)</code> — simulate keyword arguments in languages that lack them. <a href="chapters/ch06.html#named-parameter-comments">Ch. 6 →</a></dd>
+
+          <dt>Nesting, minimizing</dt>
+          <dd>Each nested block is one more condition the reader has to hold in their head — return early instead. <a href="chapters/ch07.html#minimize-nesting">Ch. 7 →</a></dd>
+
+          <dt>No nested scope (Python/JavaScript)</dt>
+          <dd>Variables defined inside an <code>if</code> or <code>for</code> block "spill out" to the whole function. <a href="chapters/ch09.html#no-nested-scope">Ch. 9 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-o">O</h2>
+        <dl>
+          <dt>One task at a time</dt>
+          <dd>Untangle code that's doing several jobs at once into clearly separated steps. <a href="chapters/ch11.html">Ch. 11 →</a></dd>
+
+          <dt>Order of arguments in conditionals</dt>
+          <dd>Put the "in flux" value on the left, the more stable value on the right: <code>while (bytes_received &lt; bytes_expected)</code>. <a href="chapters/ch07.html#order-of-arguments">Ch. 7 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-p">P</h2>
+        <dl>
+          <dt>Paragraphs, breaking code into</dt>
+          <dd>Blank lines and summary comments turn a wall of code into scannable "paragraphs." <a href="chapters/ch04.html#break-into-paragraphs">Ch. 4 →</a></dd>
+
+          <dt>Personal style vs. consistency</dt>
+          <dd>A consistent "wrong" style beats an inconsistent mix of "right" ones. <a href="chapters/ch04.html#personal-style-vs-consistency">Ch. 4 →</a></dd>
+
+          <dt>Pitfalls, advertising in comments</dt>
+          <dd>Warn readers about slow calls, timeouts, or O(n²) behavior before they discover it the hard way. <a href="chapters/ch05.html#advertising-pitfalls">Ch. 5 →</a></dd>
+
+          <dt>Private variables (JavaScript closures)</dt>
+          <dd>An immediately-invoked function expression can hide a variable from the global scope. <a href="chapters/ch09.html#private-variables-js">Ch. 9 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-q">Q</h2>
+        <dl>
+          <dt>Questioning requirements</dt>
+          <dd>Not every program needs to handle every edge case — a smaller, honest requirement can mean much less code. <a href="chapters/ch13.html#question-requirements">Ch. 13 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-r">R</h2>
+        <dl>
+          <dt>Readability, Fundamental Theorem of</dt>
+          <dd>See <em>Fundamental Theorem of Readability</em>. <a href="chapters/ch01.html#fundamental-theorem">Ch. 1 →</a></dd>
+
+          <dt>Redundancy check, comments as</dt>
+          <dd>A comment stating intent can reveal a bug when it contradicts what the code actually does. <a href="chapters/ch06.html#state-intent">Ch. 6 →</a></dd>
+
+          <dt>Returning early</dt>
+          <dd>Guard clauses at the top of a function remove nesting and are perfectly good style. <a href="chapters/ch07.html#returning-early">Ch. 7 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-s">S</h2>
+        <dl>
+          <dt>Scope, shrinking variable</dt>
+          <dd>A variable visible to fewer lines of code is a variable the reader has to think about less. <a href="chapters/ch09.html#shrink-scope">Ch. 9 →</a></dd>
+
+          <dt>Short-circuit logic, abusing</dt>
+          <dd>Packing control flow into <code>&amp;&amp;</code>/<code>||</code> chains is clever, but often unreadable — split it into an if statement. <a href="chapters/ch08.html#abusing-short-circuit">Ch. 8 →</a></dd>
+
+          <dt><code>size()</code>, expectations of</dt>
+          <dd>Readers assume it's O(1) — if it isn't, the name should say so. <a href="chapters/ch03.html#example-list-size">Ch. 3 →</a></dd>
+
+          <dt>Summary comments</dt>
+          <dd>A one-line comment above a "chunk" of code lets the reader skim before diving into detail. <a href="chapters/ch05.html#summary-comments">Ch. 5 →</a></dd>
+
+          <dt>Summary variables</dt>
+          <dd>A variable that replaces a larger expression with a meaningful name, e.g. <code>user_owns_document</code>. <a href="chapters/ch08.html#summary-variables">Ch. 8 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-t">T</h2>
+        <dl>
+          <dt>Ternary operator</dt>
+          <dd>See <em>Conditional expression</em>. <a href="chapters/ch07.html#ternary-operator">Ch. 7 →</a></dd>
+
+          <dt>Test-driven development (TDD)</dt>
+          <dd>Writing tests before the real code; debated, but designing for testability helps either way. <a href="chapters/ch14.html#test-friendly-development">Ch. 14 →</a></dd>
+
+          <dt>Test inputs, choosing good</dt>
+          <dd>Pick the simplest values that still fully exercise the code — no "loud" magic numbers. <a href="chapters/ch14.html#choosing-good-test-inputs">Ch. 14 →</a></dd>
+
+          <dt>Time-bucketed design</dt>
+          <dd>Trading a little precision for O(1) counters with fixed memory use. <a href="chapters/ch15.html#attempt-3-time-bucketed">Ch. 15 →</a></dd>
+
+          <dt><code>tmp</code> (variable name)</dt>
+          <dd>Acceptable only when "temporary" is the single most important fact about the variable. <a href="chapters/ch02.html#tmp">Ch. 2 →</a></dd>
+
+          <dt>TODO / FIXME / HACK / XXX</dt>
+          <dd>Standard markers for documenting known flaws directly in the code. <a href="chapters/ch05.html#comment-flaws">Ch. 5 →</a></dd>
+
+          <dt>TrailingBucketCounter</dt>
+          <dd>The generic, reusable "count over the last N buckets" class extracted from MinuteHourCounter. <a href="chapters/ch15.html#implementing-trailing-bucket-counter">Ch. 15 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-u">U</h2>
+        <dl>
+          <dt>Units, encoding in names</dt>
+          <dd><code>delay</code> → <code>delay_secs</code>; make the unit part of the name wherever a mismatch is possible. <a href="chapters/ch02.html#values-with-units">Ch. 2 →</a></dd>
+
+          <dt>Unix tools instead of coding</dt>
+          <dd>A one-line shell pipeline can replace twenty lines of parsing code. <a href="chapters/ch13.html#unix-tools-example">Ch. 13 →</a></dd>
+
+          <dt>Unrelated subproblems</dt>
+          <dd>See <em>Extracting unrelated subproblems</em>. <a href="chapters/ch10.html">Ch. 10 →</a></dd>
+
+          <dt>Utility code</dt>
+          <dd>General-purpose helpers (like <code>ReadFileToString()</code>) that fill gaps in your standard library. <a href="chapters/ch10.html#pure-utility-code">Ch. 10 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-v">V</h2>
+        <dl>
+          <dt>Variables and readability</dt>
+          <dd>Fewer variables, smaller scopes, and write-once values all reduce what a reader has to track. <a href="chapters/ch09.html">Ch. 9 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-w">W</h2>
+        <dl>
+          <dt>What NOT to comment</dt>
+          <dd>Don't restate what the code already says, and don't use a comment to excuse a bad name — fix the name. <a href="chapters/ch05.html#what-not-to-comment">Ch. 5 →</a></dd>
+
+          <dt>Word choice, specific vs. generic</dt>
+          <dd><code>Fetch</code>/<code>Download</code> beat <code>Get</code>; specific verbs carry more information. <a href="chapters/ch02.html#choose-specific-words">Ch. 2 →</a></dd>
+
+          <dt>Write-once variables</dt>
+          <dd>Constants and <code>final</code>/<code>const</code> values are easier to reason about than variables that mutate throughout a function. <a href="chapters/ch09.html#write-once-variables">Ch. 9 →</a></dd>
+
+          <dt>Writer's block (comments)</dt>
+          <dd>Write down the sloppy version of your thought first, then edit it — don't wait for the perfect sentence. <a href="chapters/ch05.html#writers-block">Ch. 5 →</a></dd>
+
+          <dt>Writing less code</dt>
+          <dd>The most readable code is no code at all — cut features, question requirements, reuse libraries. <a href="chapters/ch13.html">Ch. 13 →</a></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2 id="letter-y">Y</h2>
+        <dl>
+          <dt>"Yoda notation"</dt>
+          <dd><code>if (NULL == obj)</code> — guards against an accidental <code>=</code>, at the cost of natural phrasing; mostly obsolete now that compilers warn about it. <a href="chapters/ch07.html#order-of-arguments">Ch. 7 →</a></dd>
+        </dl>
+      </section>
+
+      <div class="recap" style="margin-top:2rem;">
+        <h4>Prefer the short version?</h4>
+        <p style="margin-bottom:0;">See the <a href="cheatsheet.html">Cheat Sheet</a> for just the Key Ideas and Advice, or press <code>/</code> to search chapter and section titles directly.</p>
+      </div>
+    </article>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="cheatsheet.html">Cheat sheet</a> · <a href="index.html">Home</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="assets/js/toc-data.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

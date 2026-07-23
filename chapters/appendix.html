@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Appendix: Further Reading · The Art of Readable Code</title>
+<meta name="description" content="A curated reading list on software construction, refactoring, and programming style, as recommended by the authors." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "appendix";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Appendix A</p>
+      <h1>Further Reading</h1>
+      <p class="lead">The authors built this book by analyzing hundreds of real code examples — but they also read widely. Here's where they point readers who want to keep going.</p>
+
+      <section>
+        <h2 id="high-quality-code">Books on Writing High-Quality Code</h2>
+
+        <h3>Code Complete: A Practical Handbook of Software Construction, 2nd edition</h3>
+        <p class="dim">Steve McConnell (Microsoft Press, 2004)</p>
+        <p>A rigorous and well-researched tome on all aspects of software construction, including code quality and more.</p>
+
+        <h3>Refactoring: Improving the Design of Existing Code</h3>
+        <p class="dim">Martin Fowler et al. (Addison-Wesley Professional, 1999)</p>
+        <p>A great book that talks about the philosophy of incremental code improvements and contains a detailed catalog of many different refactorings, along with steps to take to make these changes with less chance of breaking things.</p>
+
+        <h3>The Practice of Programming</h3>
+        <p class="dim">Brian Kernighan and Rob Pike (Addison-Wesley Professional, 1999)</p>
+        <p>Discusses various aspects of programming including debugging, testing, portability, and performance, with various coding examples.</p>
+
+        <h3>The Pragmatic Programmer: From Journeyman to Master</h3>
+        <p class="dim">Andrew Hunt and David Thomas (Addison-Wesley Professional, 1999)</p>
+        <p>A collection of many good programming and engineering principles, organized into short discussions.</p>
+
+        <h3>Clean Code: A Handbook of Agile Software Craftsmanship</h3>
+        <p class="dim">Robert C. Martin (Prentice Hall, 2008)</p>
+        <p>A book similar to this one (but Java-specific); explores other topics such as error handling and concurrency.</p>
+      </section>
+
+      <section>
+        <h2 id="programming-topics">Books on Various Programming Topics</h2>
+
+        <h3>JavaScript: The Good Parts</h3>
+        <p class="dim">Douglas Crockford (O'Reilly, 2008)</p>
+        <p>Similar in spirit to this book, even though it isn't explicitly about readability. It's about using a clean subset of the JavaScript language that is less error-prone and easier to reason about.</p>
+
+        <h3>Effective Java, 2nd edition</h3>
+        <p class="dim">Joshua Bloch (Prentice Hall, 2008)</p>
+        <p>A phenomenal book about making your Java programs easier to read and more bug-free. Although it's about Java, many of the principles apply to all languages. Highly recommended.</p>
+
+        <h3>Design Patterns: Elements of Reusable Object-Oriented Software</h3>
+        <p class="dim">Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides (Addison-Wesley Professional, 1994)</p>
+        <p>The original book on a common language of "patterns" for software engineers to talk about object-oriented programming. As a catalog of common, useful patterns, it helps programmers avoid the pitfalls that often happen when people try to solve a tricky problem on their own for the first time.</p>
+
+        <h3>Programming Pearls, 2nd edition</h3>
+        <p class="dim">Jon Bentley (Addison-Wesley Professional, 1999)</p>
+        <p>A series of articles on real software problems. Great insights on solving real-world problems in each chapter.</p>
+
+        <h3>High Performance Web Sites</h3>
+        <p class="dim">Steve Souders (O'Reilly, 2007)</p>
+        <p>Although not a book about programming, this book is noteworthy because it describes a number of ways to optimize a website without writing much code (in keeping with <a href="ch13.html">Chapter 13, Writing Less Code</a>).</p>
+
+        <h3>Joel on Software: And on Diverse and …</h3>
+        <p class="dim">Joel Spolsky</p>
+        <p>Some of the best articles from Spolsky's blog. He writes about many aspects of software engineering and has an insightful take on many related topics. Be sure to read "Things You Should Never Do, Part I," and "The Joel Test: 12 Steps to Better Code."</p>
+      </section>
+
+      <section>
+        <h2 id="historical-note">Books of Historical Note</h2>
+
+        <h3>Writing Solid Code</h3>
+        <p class="dim">Steve Maguire (Microsoft Press, 1993)</p>
+        <p>This book has unfortunately become a bit dated, but it definitely influenced the authors with great advice about how to make your code more bug-free. If you read it, you'll notice a lot of overlap with what this book recommends.</p>
+
+        <h3>Smalltalk Best Practice Patterns</h3>
+        <p class="dim">Kent Beck (Prentice Hall, 1996)</p>
+        <p>Although the examples are in Smalltalk, the book has many good programming principles.</p>
+
+        <h3>The Elements of Programming Style</h3>
+        <p class="dim">Brian Kernighan and P.J. Plauger (Computing McGraw-Hill, 1978)</p>
+        <p>One of the oldest books dealing with the issue of "the clearest way to write things." Most of the examples are in Fortran and PL1.</p>
+
+        <h3>Literate Programming</h3>
+        <p class="dim">Donald E. Knuth (Center for the Study of Language and Information, 1992)</p>
+        <p>The authors agree wholeheartedly with Knuth's statement, "Instead of imagining that our main task is to instruct a <em>computer</em> what to do, let us concentrate rather on explaining to <em>human beings</em> what we want a computer to do." But be warned: the bulk of the book is about Knuth's WEB programming environment for documentation — a language for writing your programs as works of literature, with code on the sidelines. Having used a WEB-derived system, the authors think that when code is constantly changing (which is usually), it's harder to keep a so-called "literate program" fresh than it is to keep your code fresh using the practices in this book.</p>
+      </section>
+
+      <div class="recap">
+        <h4>You've reached the end</h4>
+        <p style="margin-bottom:0;">That's the whole book. If you want a fast recap of every "Key Idea" and "Advice" box in one place, jump to the <a href="../cheatsheet.html">Quick-Reference Cheat Sheet</a>, or browse the <a href="../glossary.html">Glossary &amp; Term Index</a> to jump straight to a specific concept.</p>
+      </div>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

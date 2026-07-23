@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Art of Readable Code · Documentation</title>
+<meta name="description" content="A complete, searchable documentation build of Dustin Boswell &amp; Trevor Foucher's The Art of Readable Code — all 15 chapters, dark theme, syntax highlighting." />
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "./"; window.PAGE_ID = "home";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap" style="padding:0;">
+    <article id="content">
+      <div class="hero">
+        <span class="hero-eyebrow">📖 Unofficial reading companion</span>
+        <h1>The Art of Readable Code</h1>
+        <p class="sub">The complete text of Dustin Boswell &amp; Trevor Foucher's classic on writing code that other humans (including future-you) can understand — rebuilt as a fast, searchable reference with a dark theme that's actually easy on the eyes.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="chapters/ch01.html">Start Reading →</a>
+          <a class="btn btn-ghost" href="cheatsheet.html">⚡ Quick-Reference Cheat Sheet</a>
+        </div>
+        <p class="hero-meta">15 chapters · 1 appendix · every code example, table, and key idea from the book · zero build tools, pure HTML/CSS/JS</p>
+      </div>
+
+      <div class="home-wrap">
+        <section>
+          <h2 id="why-this-book" class="home-section-title">One Idea, Fourteen Chapters</h2>
+          <p class="home-section-sub">Every technique in this book is really the same idea, applied to a different part of your code.</p>
+
+          <blockquote style="max-width:640px; margin:0 auto 2rem;">Code should be written to minimize the time it would take for someone else to understand it.<cite>The Fundamental Theorem of Readability, Chapter 1</cite></blockquote>
+
+          <p style="max-width:680px; margin:0 auto 1rem;">Dustin Boswell and Trevor Foucher spent years collecting examples of "bad code" — much of it their own — and reverse-engineering exactly what made the good rewrites better. The result isn't a style guide of arbitrary rules; it's a single, practical lens (<em>will this make it faster for someone else to understand?</em>) applied to names, comments, aesthetics, control flow, variables, function boundaries, and tests.</p>
+          <p style="max-width:680px; margin:0 auto;">This site keeps every example, table, and "Key Idea" callout from the original book, reorganized as a proper documentation site: a persistent sidebar, in-page search, syntax-highlighted code, and a per-chapter "on this page" outline — so you can jump straight to the one technique you need instead of flipping pages.</p>
+        </section>
+
+        <section style="margin-top:3.5rem;">
+          <h2 id="the-four-parts" class="home-section-title">The Four Parts</h2>
+          <p class="home-section-sub">Chapters get more advanced as you go, but every chapter stands on its own — skip around freely.</p>
+
+          <div class="parts-grid">
+            <div class="part-card">
+              <p class="part-num">Part I</p>
+              <h3>Surface-Level Improvements</h3>
+              <p style="color:var(--text-dim); font-size:0.9rem; margin:0 0 .5rem;">Naming, commenting, and aesthetics — simple tips that apply to every line of your codebase.</p>
+              <ul>
+                <li><a href="chapters/ch01.html"><span class="num">1</span><span>Code Should Be Easy to Understand</span></a></li>
+                <li><a href="chapters/ch02.html"><span class="num">2</span><span>Packing Information into Names</span></a></li>
+                <li><a href="chapters/ch03.html"><span class="num">3</span><span>Names That Can't Be Misconstrued</span></a></li>
+                <li><a href="chapters/ch04.html"><span class="num">4</span><span>Aesthetics</span></a></li>
+                <li><a href="chapters/ch05.html"><span class="num">5</span><span>Knowing What to Comment</span></a></li>
+                <li><a href="chapters/ch06.html"><span class="num">6</span><span>Making Comments Precise and Compact</span></a></li>
+              </ul>
+            </div>
+            <div class="part-card">
+              <p class="part-num">Part II</p>
+              <h3>Simplifying Loops and Logic</h3>
+              <p style="color:var(--text-dim); font-size:0.9rem; margin:0 0 .5rem;">Ways to refine the loops, logic, and variables in your program to make them easier to understand.</p>
+              <ul>
+                <li><a href="chapters/ch07.html"><span class="num">7</span><span>Making Control Flow Easy to Read</span></a></li>
+                <li><a href="chapters/ch08.html"><span class="num">8</span><span>Breaking Down Giant Expressions</span></a></li>
+                <li><a href="chapters/ch09.html"><span class="num">9</span><span>Variables and Readability</span></a></li>
+              </ul>
+            </div>
+            <div class="part-card">
+              <p class="part-num">Part III</p>
+              <h3>Reorganizing Your Code</h3>
+              <p style="color:var(--text-dim); font-size:0.9rem; margin:0 0 .5rem;">Higher-level ways to organize large blocks of code and attack problems at the function level.</p>
+              <ul>
+                <li><a href="chapters/ch10.html"><span class="num">10</span><span>Extracting Unrelated Subproblems</span></a></li>
+                <li><a href="chapters/ch11.html"><span class="num">11</span><span>One Task at a Time</span></a></li>
+                <li><a href="chapters/ch12.html"><span class="num">12</span><span>Turning Thoughts into Code</span></a></li>
+                <li><a href="chapters/ch13.html"><span class="num">13</span><span>Writing Less Code</span></a></li>
+              </ul>
+            </div>
+            <div class="part-card">
+              <p class="part-num">Part IV</p>
+              <h3>Selected Topics</h3>
+              <p style="color:var(--text-dim); font-size:0.9rem; margin:0 0 .5rem;">Applying "easy to understand" to testing, and to a full data-structure design walkthrough.</p>
+              <ul>
+                <li><a href="chapters/ch14.html"><span class="num">14</span><span>Testing and Readability</span></a></li>
+                <li><a href="chapters/ch15.html"><span class="num">15</span><span>Designing a Minute/Hour Counter</span></a></li>
+                <li><a href="chapters/appendix.html"><span class="num">A</span><span>Further Reading</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 id="built-for-reading" class="home-section-title">Built for Reading, Not Just Hosting</h2>
+          <p class="home-section-sub">The same content as the book, with the affordances of a proper docs site.</p>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <span class="fi">🔎</span>
+              <h4>Instant search</h4>
+              <p>Press <code>/</code> anywhere and jump straight to any chapter or section by title.</p>
+            </div>
+            <div class="feature-card">
+              <span class="fi">🖍️</span>
+              <h4>Syntax highlighting</h4>
+              <p>Every C++, Java, Python, JavaScript, and shell example is tokenized by a small built-in highlighter — no CDN required.</p>
+            </div>
+            <div class="feature-card">
+              <span class="fi">🌗</span>
+              <h4>Dark &amp; light themes</h4>
+              <p>Defaults to a warm, low-contrast dark theme (never pure black) with a one-click light mode, remembered across visits.</p>
+            </div>
+            <div class="feature-card">
+              <span class="fi">📋</span>
+              <h4>Copy-ready code</h4>
+              <p>Every code block has a one-click copy button, so you can drop examples straight into your editor.</p>
+            </div>
+            <div class="feature-card">
+              <span class="fi">🧭</span>
+              <h4>Per-chapter outline</h4>
+              <p>A live "on this page" rail tracks your scroll position through every subsection.</p>
+            </div>
+            <div class="feature-card">
+              <span class="fi">⚡</span>
+              <h4>Cheat sheet &amp; glossary</h4>
+              <p>Every "Key Idea" and "Advice" box collected on <a href="cheatsheet.html">one page</a>, plus an A–Z <a href="glossary.html">term index</a>.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="cta-banner">
+          <div>
+            <h3>Ready to make your code easier to understand?</h3>
+            <p>Start at the beginning, or jump straight to the cheat sheet for a five-minute refresher.</p>
+          </div>
+          <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
+            <a class="btn btn-primary" href="chapters/ch01.html">Start Reading →</a>
+            <a class="btn btn-ghost" href="glossary.html">Browse Glossary</a>
+          </div>
+        </div>
+      </div>
+
+      <footer class="page-footer" style="max-width:1080px; padding:2rem;">
+        <span>Unofficial documentation build based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly Media, 2011). Not affiliated with or endorsed by the authors or O'Reilly.</span>
+        <span><a href="glossary.html">Glossary</a> · <a href="cheatsheet.html">Cheat sheet</a></span>
+      </footer>
+    </article>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="assets/js/toc-data.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/highlight.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

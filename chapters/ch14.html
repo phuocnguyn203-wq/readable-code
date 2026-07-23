@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 14: Testing and Readability · The Art of Readable Code</title>
+<meta name="description" content="Writing tests that are easy to read and maintain: minimal test statements, readable error messages, good test inputs, and test-friendly design." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch14";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part IV · Selected Topics<span class="sep">/</span>Chapter 14</p>
+
+      <div class="box-aside">
+        <h4>Part IV — Selected Topics</h4>
+        <p>The previous three parts covered a wide range of techniques for making code easy to understand. This final part applies those techniques to two selected topics: writing tests that are effective and readable at the same time (this chapter), and walking through the design of a real data structure where performance, good design, and readability all interplay (<a href="ch15.html">Chapter 15</a>).</p>
+      </div>
+
+      <h1>Testing and Readability</h1>
+      <p class="lead">Test code deserves the same care as production code. If your tests are big and scary, people stop trusting them — and stop writing new ones.</p>
+
+      <p>In this chapter, we use "test" to mean <em>any</em> code whose sole purpose is to check the behavior of another ("real") piece of code. We're going to focus on the readability aspect of tests, not on whether you should write tests before or after the real code.</p>
+
+      <section>
+        <h2 id="make-tests-easy-to-read">Make Tests Easy to Read and Maintain</h2>
+        <p>It's just as important for test code to be readable as it is for nontest code. Other coders will often look at the test code as unofficial documentation of how the real code works and should be used.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Test code should be readable so that other coders are comfortable changing or adding tests.</p>
+        </div>
+
+        <p>When test code is big and scary, here's what happens: coders are afraid to modify the real code ("updating all the tests would be a nightmare!"), and coders don't add new tests when they add new code. Over time, less and less of your module is tested, and you are no longer confident that it all works.</p>
+
+        <h3 id="whats-wrong-with-this-test">What's Wrong with This Test?</h3>
+        <p>In our codebase, we had a function to sort and filter a list of scored search results:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>// Sort 'docs' by score (highest first) and remove negative-scored documents.
+void SortAndFilterDocs(vector&lt;ScoredDocument&gt;* docs);</code></pre>
+        </div>
+
+        <p>The test for this function originally looked something like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Test1() {
+    vector&lt;ScoredDocument&gt; docs;
+    docs.resize(5);
+    docs[0].url = "http://example.com";
+    docs[0].score = -5.0;
+    docs[1].url = "http://example.com";
+    docs[1].score = 1;
+    docs[2].url = "http://example.com";
+    docs[2].score = 4;
+    docs[3].url = "http://example.com";
+    docs[3].score = -99998.7;
+    docs[4].url = "http://example.com";
+    docs[4].score = 3.0;
+
+    SortAndFilterDocs(&amp;docs);
+
+    assert(docs.size() == 3);
+    assert(docs[0].score == 4);
+    assert(docs[1].score == 3.0);
+    assert(docs[2].score == 1);
+}</code></pre>
+        </div>
+
+        <p>There are at least <em>eight</em> different problems with this test code. By the end of the chapter, you'll be able to identify and fix all of them.</p>
+
+        <h3 id="making-this-test-more-readable">Making This Test More Readable</h3>
+        <p>As a general design principle, you should hide less important details from the user, so that more important details are most prominent. The test code above violates this — every unimportant detail of how a <code>vector&lt;ScoredDocument&gt;</code> is set up is front and center.</p>
+        <p>As a first step, we could create a helper function:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void MakeScoredDoc(ScoredDocument* sd, double score, string url) {
+    sd-&gt;score = score;
+    sd-&gt;url = url;
+}</code></pre>
+        </div>
+
+        <p>Using this function, our test code becomes slightly more compact — but there are still unimportant details in our face, like <code>docs.resize(5)</code> and the repeated <code>"http://example.com"</code>. Let's change our helper function to do more work for us:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void AddScoredDoc(vector&lt;ScoredDocument&gt;&amp; docs, double score) {
+    ScoredDocument sd;
+    sd.score = score;
+    sd.url = "http://example.com";
+    docs.push_back(sd);
+}</code></pre>
+        </div>
+
+        <p>Using this function, our test code is even more compact:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Test1() {
+    vector&lt;ScoredDocument&gt; docs;
+    AddScoredDoc(docs, -5.0);
+    AddScoredDoc(docs, 1);
+    AddScoredDoc(docs, 4);
+    AddScoredDoc(docs, -99998.7);
+    ...
+}</code></pre>
+        </div>
+
+        <p>This code is better, but still doesn't pass the "highly readable and writable" test. If you wanted to add another test with a new set of scored docs, it would require a lot of copying and pasting.</p>
+
+        <h4 id="minimal-test-statement">Creating the Minimal Test Statement</h4>
+        <p>Let's use the technique from <a href="ch12.html">Chapter 12</a> and describe what our test is trying to do in plain English:</p>
+        <blockquote>We have a list of documents whose scores are [-5, 1, 4, -99998.7, 3]. After <code>SortAndFilterDocs()</code>, the remaining documents should have scores of [4, 3, 1], in that order.</blockquote>
+        <p>Nowhere in that description did we mention a <code>vector&lt;ScoredDocument&gt;</code>. Ideally, our test code would look something like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter("-5, 1, 4, -99998.7, 3", "4, 3, 1");</code></pre>
+        </div>
+
+        <p>We were able to boil the essence of this test down to one line of code! The essence of most tests boils down to <em>for this input/situation, expect this behavior/output</em>. In addition to making the code very compact and readable, keeping your test statements short makes it very easy to add more test cases.</p>
+
+        <h4 id="minilanguages">Implementing Custom "Minilanguages"</h4>
+        <p><code>CheckScoresBeforeAfter()</code> takes two string arguments that describe the array of scores. Because we couldn't pass in array literals at the time, we put the scores inside a string, separated by commas. In general, defining a custom minilanguage can be a powerful way to express a lot of information in a small amount of space (other examples include <code>printf()</code> and regular expression libraries). Here's what <code>CheckScoresBeforeAfter()</code> looks like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void CheckScoresBeforeAfter(string input, string expected_output) {
+    vector&lt;ScoredDocument&gt; docs = ScoredDocsFromString(input);
+    SortAndFilterDocs(&amp;docs);
+    string output = ScoredDocsToString(docs);
+    assert(output == expected_output);
+}</code></pre>
+        </div>
+
+        <p>And for completeness, here are the helper functions that convert between <code>string</code> and <code>vector&lt;ScoredDocument&gt;</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>vector&lt;ScoredDocument&gt; ScoredDocsFromString(string scores) {
+    vector&lt;ScoredDocument&gt; docs;
+
+    replace(scores.begin(), scores.end(), ',', ' ');
+
+    // Populate 'docs' from a string of space-separated scores.
+    istringstream stream(scores);
+    double score;
+    while (stream &gt;&gt; score) {
+        AddScoredDoc(docs, score);
+    }
+    return docs;
+}
+
+string ScoredDocsToString(vector&lt;ScoredDocument&gt; docs) {
+    ostringstream stream;
+    for (int i = 0; i &lt; docs.size(); i++) {
+        if (i &gt; 0) stream &lt;&lt; ", ";
+        stream &lt;&lt; docs[i].score;
+    }
+    return stream.str();
+}</code></pre>
+        </div>
+
+        <p>This may seem like a lot of code at first glance, but what it lets you do is incredibly powerful. Because you can write an entire test with just one call to <code>CheckScoresBeforeAfter()</code>, you'll be inclined to add more tests.</p>
+      </section>
+
+      <section>
+        <h2 id="making-error-messages-readable">Making Error Messages Readable</h2>
+        <p>The preceding code was nice, but what happens when that <code>assert(output == expected_output)</code> line fails? It produces an error message like this:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Output</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>Assertion failed: (output == expected_output),
+    function CheckScoresBeforeAfter, file test.cc, line 37.</code></pre>
+        </div>
+
+        <p>Obviously, if you ever saw this error, you'd wonder, <em>What were the values of <code>output</code> and <code>expected_output</code>?</em></p>
+
+        <h3 id="better-assert">Using Better Versions of assert()</h3>
+        <p>Fortunately, most languages and libraries have more sophisticated versions of <code>assert()</code> you can use. So instead of writing <code>assert(output == expected_output)</code>, you could use the Boost C++ library:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>BOOST_REQUIRE_EQUAL(output, expected_output)</code></pre>
+        </div>
+
+        <p>Now, if the test fails, you get a more detailed message like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Output</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>test.cc(37): fatal error in "CheckScoresBeforeAfter": critical check
+    output == expected_output failed ["1, 3, 4" != "4, 3, 1"]</code></pre>
+        </div>
+
+        <p>which is much more helpful. You should use these more helpful assertion methods when they're available — it'll pay off every time your test fails.</p>
+
+        <div class="box-aside">
+          <h4>Better assert() in Other Languages</h4>
+          <p>In Python, the built-in statement <code>assert a == b</code> produces a plain error message. Instead, you can use the <code>assertEqual()</code> method in the <code>unittest</code> module:</p>
+          <div class="code-block plain"><pre><code data-highlight>import unittest
+
+class MyTestCase(unittest.TestCase):
+    def testFunction(self):
+        a = 1
+        b = 2
+        self.assertEqual(a, b)
+
+if __name__ == '__main__':
+    unittest.main()</code></pre></div>
+          <p>which produces an error message like:</p>
+          <div class="code-block plain"><pre><code data-highlight>File "MyTestCase.py", line 7, in testFunction
+    self.assertEqual(a, b)
+AssertionError: 1 != 2</code></pre></div>
+          <p>Whichever language you're using, there's probably a library/framework (e.g., XUnit) available to help you. It pays to know your libraries!</p>
+        </div>
+
+        <h3 id="hand-crafted-error-messages">Hand-Crafted Error Messages</h3>
+        <p>The Boost error message could still be improved further — for instance, it would be useful to see the original input that triggered the failure. The ideal error message would be something like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Output</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter() failed,
+    Input:            "-5, 1, 4, -99998.7, 3"
+    Expected Output:  "4, 3, 1"
+    Actual Output:    "1, 3, 4"</code></pre>
+        </div>
+
+        <p>If this is what you want, go ahead and write it!</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void CheckScoresBeforeAfter(...) {
+    ...
+    if (output != expected_output) {
+        cerr &lt;&lt; "CheckScoresBeforeAfter() failed," &lt;&lt; endl;
+        cerr &lt;&lt; "Input:            \"" &lt;&lt; input &lt;&lt; "\"" &lt;&lt; endl;
+        cerr &lt;&lt; "Expected Output:  \"" &lt;&lt; expected_output &lt;&lt; "\"" &lt;&lt; endl;
+        cerr &lt;&lt; "Actual Output:    \"" &lt;&lt; output &lt;&lt; "\"" &lt;&lt; endl;
+        abort();
+    }
+}</code></pre>
+        </div>
+
+        <p>The moral of the story is that error messages should be as helpful as possible. Sometimes, printing your own message by building a "custom assert" is the best way to do this.</p>
+      </section>
+
+      <section>
+        <h2 id="choosing-good-test-inputs">Choosing Good Test Inputs</h2>
+        <p>There's an art to choosing good input values for your tests. They should thoroughly test the code, but also be simple enough to read easily.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>In general, you should pick the simplest set of inputs that completely exercise the code.</p>
+        </div>
+
+        <p>For example, suppose we had just written:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter("1, 2, 3", "3, 2, 1");</code></pre>
+        </div>
+
+        <p>Although this test is simple, it doesn't test the "filter negative scores" behavior of <code>SortAndFilterDocs()</code>. On the other extreme, suppose we wrote our test like this:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter("123014, -1082342, 823423, 234205, -235235",
+                       "823423, 234205, 123014");</code></pre>
+        </div>
+
+        <p>These values are needlessly complex (and they don't even test the code more thoroughly).</p>
+
+        <h3 id="simplifying-input-values">Simplifying the Input Values</h3>
+        <p>So what can we do to improve <code>CheckScoresBeforeAfter("-5, 1, 4, -99998.7, 3", "4, 3, 1")</code>? The first thing you probably noticed is the very "loud" value <code>-99998.7</code>. That value was just meant to be "any negative number," so a simpler value is just <code>-1</code>.</p>
+
+        <div class="callout key-idea">
+          <div class="callout-title">Key Idea</div>
+          <p>Prefer clean and simple test values that still get the job done.</p>
+        </div>
+
+        <p>Reducing the values to the simplest integers possible (and using just one negative value, since that's all that's needed to test filtering), here's a new version of our test:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter("1, 2, -1, 3", "3, 2, 1");</code></pre>
+        </div>
+
+        <p>We've simplified the test values without making them any less effective.</p>
+
+        <div class="box-aside">
+          <h4>Large "Smasher" Tests</h4>
+          <p>There is definitely value in testing your code against large, crazy inputs — they do a good job of exposing bugs such as buffer overruns or others you might not expect. But code that hardcodes a giant literal input is big and scary to look at and not completely effective in stress-testing the code. Instead, it's more effective to construct large inputs programmatically — for example, generating a large input of 100,000 values in code rather than typing it out.</p>
+        </div>
+
+        <h3 id="multiple-tests-functionality">Multiple Tests of Functionality</h3>
+        <p>Rather than construct a single "perfect" input to thoroughly exercise your code, it's often easier, more effective, and more readable to write multiple smaller tests. Each test should push your code in a certain direction, trying to find a particular bug. For example, here are four tests for <code>SortAndFilterDocs()</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CheckScoresBeforeAfter("2, 1, 3", "3, 2, 1");     // Basic sorting
+CheckScoresBeforeAfter("0, -0.1, -10", "0");       // All values &lt; 0 removed
+CheckScoresBeforeAfter("1, -2, 1, -2", "1, 1");    // Duplicates not a problem
+CheckScoresBeforeAfter("", "");                     // Empty input OK</code></pre>
+        </div>
+
+        <p>Having separate test cases also makes it easier for the next person working on the code — if someone accidentally introduces a bug, the test failure will pinpoint the specific test that failed.</p>
+      </section>
+
+      <section>
+        <h2 id="naming-test-functions">Naming Test Functions</h2>
+        <p>Picking a good name for a test function can seem tedious and irrelevant, but don't resort to meaningless names like <code>Test1()</code>, <code>Test2()</code>, and the like. Instead, you should use the name to describe the class being tested (if any), the function being tested, and the situation or bug being tested.</p>
+        <p>A simple approach is to just concatenate that information together, possibly with a <code>Test_</code> prefix:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Test_SortAndFilterDocs() {
+    ...
+}</code></pre>
+        </div>
+
+        <p>Depending on how sophisticated this test is, you might consider a separate test function for each situation being tested, using the <code>Test_&lt;FunctionName&gt;_&lt;Situation&gt;()</code> format:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void Test_SortAndFilterDocs_BasicSorting() {
+    ...
+}
+
+void Test_SortAndFilterDocs_NegativeValues() {
+    ...
+}</code></pre>
+        </div>
+
+        <p>Don't be afraid of having a long or clunky name here — this isn't a function that will be called throughout your codebase. The test function name is effectively acting like a comment, and if that test fails, most testing frameworks will print out the name of the function where the assertion failed, so a descriptive name is especially helpful.</p>
+      </section>
+
+      <section>
+        <h2 id="what-was-wrong-with-that-test">What Was Wrong with That Test?</h2>
+        <p>Now that we've learned some techniques for writing better tests, let's go back and identify the eight problems with our original <code>Test1()</code>:</p>
+
+        <div class="recap">
+          <h4>The eight problems, revisited</h4>
+          <ul>
+            <li>The test is very long and full of unimportant details. The whole thing could be described in one sentence.</li>
+            <li>Adding another test isn't easy — you'd be tempted to copy/paste/modify, making the code even longer and full of duplication.</li>
+            <li>The test failure messages aren't very useful (just <code>Assertion failed: docs.size() == 3</code>).</li>
+            <li>The test tries to test everything at once — both negative filtering and sorting.</li>
+            <li>The test inputs aren't simple — <code>-99998.7</code> is "loud" for no reason.</li>
+            <li>The test inputs don't thoroughly exercise the code — it doesn't test a score of exactly <code>0</code>.</li>
+            <li>It doesn't test other extreme inputs, such as an empty vector or duplicate scores.</li>
+            <li>The name <code>Test1()</code> is meaningless.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="test-friendly-development">Test-Friendly Development</h2>
+        <p>Some code is easier to test than other code. Ideal code to test has a well-defined interface, doesn't have much state or other "setup," and doesn't have much hidden data to inspect.</p>
+        <p>If you write your code knowing you'll be writing a test for it later, a funny thing happens: <strong>you start designing your code so that it's easy to test!</strong> Fortunately, coding this way also means that you create better code in general. Test-friendly designs often lead naturally to well-organized code, with separate parts to do separate things.</p>
+
+        <div class="box-aside">
+          <h4>Test-Driven Development</h4>
+          <p><strong>Test-driven development (TDD)</strong> is a programming style where you write the tests before you write the real code. TDD proponents believe this process profoundly improves the quality of the nontest code, much more so than if you write the tests after writing the code.</p>
+          <p>This is a hotly debated topic that we won't get into. At the very least, we've found that just keeping testing in mind while writing code helps make the code better. But regardless of whether you employ TDD, the end result is that you have code that tests other code — and the goal of this chapter is to help you make your tests easier to read and write.</p>
+        </div>
+
+        <p>Of all the ways to break up a program into classes and methods, the most decoupled ones are usually the easiest to test. Generally, if you're designing your code and realize, <em>Hmm, this is going to be a nightmare to test</em>, that's a good reason to stop and rethink the design.</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Characteristics of less testable code, and how this leads to problems with design</caption>
+            <thead><tr><th>Characteristic</th><th>Testability problem</th><th>Design problem</th></tr></thead>
+            <tbody>
+              <tr><td>Use of global variables</td><td>All the global state needs to reset for every test (otherwise, different tests can interfere with each other).</td><td>Hard to understand which functions have what side effects. Can't think about each function in isolation.</td></tr>
+              <tr><td>Code depends on a lot of external components</td><td>It's harder to write any tests because there's so much scaffolding to set up first. Tests are less fun to write, so people avoid writing tests.</td><td>System is more likely to fail when one of the dependencies fails. Harder to understand impact of any given change; more failure modes to think about.</td></tr>
+              <tr><td>Code has nondeterministic behavior</td><td>Tests are flaky and unreliable. Tests that occasionally fail end up being ignored.</td><td>The program is more likely to have race conditions or other nonreproducible bugs, and bugs in production are very difficult to track down and fix.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>On the other hand, if you have a design that's easy to write tests for, that's a good sign:</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Characteristics of more testable code, and how this leads to good design</caption>
+            <thead><tr><th>Characteristic</th><th>Testability benefit</th><th>Design benefit</th></tr></thead>
+            <tbody>
+              <tr><td>Classes have little or no internal state</td><td>Tests are easier to write because there is less setup needed and less hidden state to inspect.</td><td>Classes with less state are simpler and easier to understand.</td></tr>
+              <tr><td>Classes/functions only do one thing</td><td>Fewer test cases are required to fully test it.</td><td>Smaller/simpler components are more modular, and the system is generally more decoupled.</td></tr>
+              <tr><td>Classes depend on few other classes; high decoupling</td><td>Each class can be tested independently (much easier than testing multiple classes at once).</td><td>System can be developed in parallel. Classes can be easily modified or removed without disrupting the rest of the system.</td></tr>
+              <tr><td>Functions have simple, well-defined interfaces</td><td>There are well-defined behaviors to test for. Simple interfaces take less work to test.</td><td>Interfaces are easier for coders to learn and are more likely to be reused.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="going-too-far">Going Too Far</h2>
+        <p>It's also possible to focus too much on testing:</p>
+        <ul>
+          <li><strong>Sacrificing the readability of your real code, for the sake of enabling tests.</strong> Designing your real code to be testable should be a win-win situation. But if you have to insert lots of ugly plumbing into your real code just so you can test it, something's wrong.</li>
+          <li><strong>Being obsessive about 100% test coverage.</strong> Testing the first 90% of your code is often less work than testing that last 10%. Depending on how costly your bugs are, there's a sweet spot of how much development time it's worth spending on test code.</li>
+          <li><strong>Letting testing get in the way of product development.</strong> Testing should be one aspect of a project, not the whole project. Don't let it become some sort of god to be appeased while your precious engineering time could be better spent elsewhere.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="ch14-summary">Summary</h2>
+        <p>In test code, readability is still very important. If your tests are very readable, they will in turn be very writable, so people will add more of them. Also, if you design your real code to be easy to test, your code will have a better design overall.</p>
+
+        <div class="recap">
+          <h4>Specific points on how to improve your tests</h4>
+          <ul>
+            <li>The top level of each test should be as concise as possible; ideally, each test input/output can be described in one line of code.</li>
+            <li>If your test fails, it should emit an error message that makes the bug easy to track down and fix.</li>
+            <li>Use the simplest test inputs that completely exercise your code.</li>
+            <li>Give your test functions a fully descriptive name so it's clear what each is testing — instead of <code>Test1()</code>, use a name like <code>Test_&lt;FunctionName&gt;_&lt;Situation&gt;</code>.</li>
+          </ul>
+          <p style="margin-top:1rem; margin-bottom:0;">And above all, make it easy to modify and add new tests.</p>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

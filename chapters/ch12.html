@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 12: Turning Thoughts into Code · The Art of Readable Code</title>
+<meta name="description" content="Describe your logic in plain English first, then let that description guide you to simpler code — applied to small snippets and larger problems alike." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch12";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part III · Reorganizing Your Code<span class="sep">/</span>Chapter 12</p>
+      <h1>Turning Thoughts into Code</h1>
+      <p class="lead">If you can't describe the problem in plain English, you don't understand it yet — and neither will your code.</p>
+
+      <blockquote>You do not really understand something unless you can explain it to your grandmother.<cite>Albert Einstein</cite></blockquote>
+
+      <p>When explaining a complex idea to someone, it's easy to confuse them with all the little details. It's a valuable skill to be able to explain an idea "in plain English," so that someone less knowledgeable than you can understand. It requires distilling an idea down to the most important concepts. Doing this not only helps the other person understand but also helps you think about your own ideas more clearly.</p>
+      <p>The same skill should be used when "presenting" code to your reader. We take the view that source code is the primary way to explain what a program is doing. So the code should be written "in plain English." In this chapter, we'll use a simple process that can help you code more clearly:</p>
+      <ol>
+        <li>Describe what code needs to do, in plain English, as you would to a colleague.</li>
+        <li>Pay attention to the key words and phrases used in this description.</li>
+        <li>Write your code to match this description.</li>
+      </ol>
+
+      <section>
+        <h2 id="describing-logic-clearly">Describing Logic Clearly</h2>
+        <p>Here is a snippet of code from a web page in PHP. This code is at the top of a secured page. It checks whether the user is authorized to see the page, and if not, immediately returns a page telling the user she is not authorized:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">PHP</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>$is_admin = is_admin_request();
+if ($document) {
+    if (!$is_admin &amp;&amp; ($document['username'] != $_SESSION['username'])) {
+        return not_authorized();
+    }
+} else {
+    if (!$is_admin) {
+        return not_authorized();
+    }
+}
+
+// continue rendering the page ...</code></pre>
+        </div>
+
+        <p>There's quite a bit of logic in this code. As you saw in Part II, large logic trees like this aren't easy to understand. Let's start by describing the logic in plain English:</p>
+        <blockquote>There are two ways you can be authorized: 1) you are an admin, 2) you own the current document (if there is one). Otherwise, you are not authorized.</blockquote>
+
+        <p>Here is an alternative solution inspired by this description:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">PHP</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if (is_admin_request()) {
+    // authorized
+} elseif ($document &amp;&amp; ($document['username'] == $_SESSION['username'])) {
+    // authorized
+} else {
+    return not_authorized();
+}
+
+// continue rendering the page ...</code></pre>
+        </div>
+
+        <p>This version is slightly unusual because it has two empty bodies. But the code is smaller, and the logic is simpler, because there is no negation. (The previous solution had three "nots.") The bottom line is that it's easier to understand.</p>
+      </section>
+
+      <section>
+        <h2 id="knowing-your-libraries-helps">Knowing Your Libraries Helps</h2>
+        <p>We once had a website that included a "tips box" that showed the user helpful suggestions. There were a few dozen tips, all hidden inside the HTML:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">HTML</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>&lt;div id="tip-1" class="tip"&gt;Tip: Log in to see your past queries.&lt;/div&gt;
+&lt;div id="tip-2" class="tip"&gt;Tip: Click on a picture to see it close up.&lt;/div&gt;
+...</code></pre>
+        </div>
+
+        <p>When a user visited the page, one of these <code>div</code>s was randomly made visible, and the rest stayed hidden. If the "Show me another tip!" link was clicked, it cycled to the next tip. Here is some code to implement that feature using the jQuery JavaScript library:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var show_next_tip = function () {
+    var num_tips = $('.tip').size();
+    var shown_tip = $('.tip:visible');
+
+    var shown_tip_num = Number(shown_tip.attr('id').slice(4));
+    if (shown_tip_num === num_tips) {
+        $('#tip-1').show();
+    } else {
+        $('#tip-' + (shown_tip_num + 1)).show();
+    }
+    shown_tip.hide();
+};</code></pre>
+        </div>
+
+        <p>This code is okay, but it can be made better. Let's start by describing, in words, what this code is trying to do:</p>
+        <blockquote>Find the currently visible tip and hide it. Then find the next tip after it and show that. If we've run out of tips, cycle back to the first tip.</blockquote>
+
+        <p>Based on this description, here's another solution:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">JavaScript</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>var show_next_tip = function () {
+    var cur_tip = $('.tip:visible').hide(); // find the currently visible tip and hide it
+    var next_tip = cur_tip.next('.tip');    // find the next tip after it
+    if (next_tip.size() === 0) {            // if we've run out of tips,
+        next_tip = $('.tip:first');         //   cycle back to the first tip
+    }
+    next_tip.show();                        // show the new tip
+};</code></pre>
+        </div>
+
+        <p>This solution contains fewer lines of code and doesn't have to manipulate integers directly. It's more aligned with how a person would think about the code. In this case, it helped that jQuery has a <code>.next()</code> method we could use. Part of writing succinct code is being aware of what your library has to offer.</p>
+      </section>
+
+      <section>
+        <h2 id="applying-to-larger-problems">Applying This Method to Larger Problems</h2>
+        <p>The previous examples applied our process to small blocks of code. In the next example, we'll apply it to a larger function — as you'll see, this method can help you break down your code by helping you identify what pieces you can break away.</p>
+        <p>Imagine we have a system that records stock purchases. Each transaction has four pieces of data: <code>time</code>, <code>ticker_symbol</code> (e.g., GOOG), <code>price</code> (e.g., $600), and <code>number_of_shares</code> (e.g., 100). For some strange reason, the data is spread across three separate database tables, sorted by <code>time</code> (the unique primary key in each):</p>
+
+        <div class="diagram">
+          <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+            <div class="table-wrap" style="max-width:180px;">
+              <table>
+                <thead><tr><th>time</th><th>ticker</th></tr></thead>
+                <tbody>
+                  <tr><td>3:45</td><td>IBM</td></tr>
+                  <tr style="color:var(--text-faint);"><td>3:59</td><td>IBM</td></tr>
+                  <tr><td>4:30</td><td>GOOG</td></tr>
+                  <tr><td>5:20</td><td>AAPL</td></tr>
+                  <tr style="color:var(--text-faint);"><td>6:00</td><td>MSFT</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap" style="max-width:180px;">
+              <table>
+                <thead><tr><th>time</th><th>price</th></tr></thead>
+                <tbody>
+                  <tr><td>3:45</td><td>$120</td></tr>
+                  <tr><td>4:30</td><td>$600</td></tr>
+                  <tr style="color:var(--text-faint);"><td>5:00</td><td>$25</td></tr>
+                  <tr><td>5:20</td><td>$200</td></tr>
+                  <tr style="color:var(--text-faint);"><td>6:00</td><td>$25</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap" style="max-width:200px;">
+              <table>
+                <thead><tr><th>time</th><th>shares</th></tr></thead>
+                <tbody>
+                  <tr><td>3:45</td><td>50</td></tr>
+                  <tr style="color:var(--text-faint);"><td>3:59</td><td>200</td></tr>
+                  <tr style="color:var(--text-faint);"><td>4:10</td><td>75</td></tr>
+                  <tr><td>4:30</td><td>100</td></tr>
+                  <tr><td>5:20</td><td>80</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="diagram-caption">Rows at 3:45, 4:30, and 5:20 line up across all three tables; the greyed-out rows don't have a match everywhere and should be skipped.</p>
+        </div>
+
+        <p>Now we need to write a program to join the three tables back together (as an SQL <code>JOIN</code> would do). This should be easy because the rows are all sorted by <code>time</code>, but unfortunately some rows are missing. We want to find all the rows where all three times match up, and ignore any rows that can't be lined up.</p>
+        <p>Here is some Python code that finds all the matching rows:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def PrintStockTransactions():
+    stock_iter = db_read("SELECT time, ticker_symbol FROM ...")
+    price_iter = ...
+    num_shares_iter = ...
+
+    # Iterate through all the rows of the 3 tables in parallel.
+    while stock_iter and price_iter and num_shares_iter:
+        stock_time = stock_iter.time
+        price_time = price_iter.time
+        num_shares_time = num_shares_iter.time
+
+        # If all 3 rows don't have the same time, skip over the oldest row
+        # Note: the "&lt;=" below can't just be "&lt;" in case there are 2 tied-oldest.
+        if stock_time != price_time or stock_time != num_shares_time:
+            if stock_time &lt;= price_time and stock_time &lt;= num_shares_time:
+                stock_iter.NextRow()
+            elif price_time &lt;= stock_time and price_time &lt;= num_shares_time:
+                price_iter.NextRow()
+            elif num_shares_time &lt;= stock_time and num_shares_time &lt;= price_time:
+                num_shares_iter.NextRow()
+            else:
+                assert False  # impossible
+            continue
+
+        assert stock_time == price_time == num_shares_time
+
+        # Print the aligned rows.
+        print "@", stock_time,
+        print stock_iter.ticker_symbol,
+        print price_iter.price,
+        print num_shares_iter.number_of_shares
+
+        stock_iter.NextRow()
+        price_iter.NextRow()
+        num_shares_iter.NextRow()</code></pre>
+        </div>
+
+        <p>This example code works, but there's a lot going on with how the loop skips over unmatched rows. Some warning flags might have gone off in your head: <em>Could this miss any rows? Might it read past the end-of-stream for any of the iterators?</em> So how can we make it more readable?</p>
+
+        <h3 id="english-description">An English Description of the Solution</h3>
+        <p>Once again, let's step back and describe in plain English what we're trying to do:</p>
+        <blockquote>We are reading three row iterators in parallel. Whenever the rows' times don't line up, advance the rows so they do line up. Then print the aligned rows, and advance the rows again. Keep doing this until there are no more matching rows left.</blockquote>
+
+        <p>Looking back at the original code, the messiest part was the block dealing with "advance the rows so they do line up." To present the code more clearly, we can extract all that messy logic into a new function named <code>AdvanceToMatchingTime()</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def PrintStockTransactions():
+    stock_iter = ...
+    price_iter = ...
+    num_shares_iter = ...
+
+    while True:
+        time = AdvanceToMatchingTime(stock_iter, price_iter, num_shares_iter)
+        if time is None:
+            return
+
+        # Print the aligned rows.
+        print "@", time,
+        print stock_iter.ticker_symbol,
+        print price_iter.price,
+        print num_shares_iter.number_of_shares
+
+        stock_iter.NextRow()
+        price_iter.NextRow()
+        num_shares_iter.NextRow()</code></pre>
+        </div>
+
+        <p>As you can see, this code is much easier to understand, as we've hidden away all the dirty details of lining up the rows.</p>
+
+        <h3 id="applying-recursively">Applying the Method Recursively</h3>
+        <p>It's easy to imagine how you would write <code>AdvanceToMatchingTime()</code> — in the worst case, it would look very similar to that ugly block of code from the first version. But let's improve that code by applying our method to <code>AdvanceToMatchingTime()</code> as well. Here's a description of what this function needs to do:</p>
+        <blockquote>Look at the times of each current row: if they're aligned, we're done. Otherwise, advance any rows that are "behind." Keep doing this until the rows are aligned (or one of the iterators has ended).</blockquote>
+
+        <p>This description is a lot clearer and more elegant than the previous code. One thing to notice is that the description never mentions <code>stock_iter</code> or other details specific to our problem. This means we can also rename the variables to be simpler and more general. Here's the resulting code:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>def AdvanceToMatchingTime(row_iter1, row_iter2, row_iter3):
+    while row_iter1 and row_iter2 and row_iter3:
+        t1 = row_iter1.time
+        t2 = row_iter2.time
+        t3 = row_iter3.time
+
+        if t1 == t2 == t3:
+            return t1
+
+        tmax = max(t1, t2, t3)
+
+        # If any row is "behind," advance it.
+        # Eventually, this while loop will align them all.
+        if t1 &lt; tmax: row_iter1.NextRow()
+        if t2 &lt; tmax: row_iter2.NextRow()
+        if t3 &lt; tmax: row_iter3.NextRow()
+
+    return None  # no alignment could be found</code></pre>
+        </div>
+
+        <p>As you can see, this code is a lot clearer than before. The algorithm became simpler, and now there are fewer tricky comparisons. And we used short names like <code>t1</code> and no longer had to think about the specific database columns involved.</p>
+      </section>
+
+      <section>
+        <h2 id="ch12-summary">Summary</h2>
+        <p>This chapter discussed the simple technique of describing your program in plain English and using that description to help you write more natural code. This technique is deceptively simple, but very powerful. Looking at the words and phrases used in your description can also help you identify which subproblems to break off.</p>
+        <p>But this process of "saying things in plain English" is applicable outside of just writing code. For example, one college computer lab policy states that when a student needs help debugging his program, he first has to explain the problem to a dedicated teddy bear in the corner of the room. Surprisingly, just describing the problem aloud can often help the student figure out a solution. This technique is called <strong>"rubber ducking."</strong></p>
+        <p>Another way to look at it is this: if you can't describe the problem or your design in words, something is probably missing or undefined. Getting a program (or any idea) into words can really force it into shape.</p>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

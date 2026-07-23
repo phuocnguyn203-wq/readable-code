@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chapter 3: Names That Can't Be Misconstrued · The Art of Readable Code</title>
+<meta name="description" content="Scrutinizing names for hidden ambiguity: filter, limits, ranges, booleans, and matching the expectations readers already carry." />
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+<link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+<script>window.ROOT = "../"; window.PAGE_ID = "ch03";</script>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="brand-mark">📖</span><span>The Art of Readable Code</span><span class="brand-sub">docs</span></a>
+  <div class="topbar-spacer"></div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Search the book…" autocomplete="off" />
+    <span class="search-kbd">/</span>
+    <div id="searchResults" class="search-results"></div>
+  </div>
+  <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Table of contents"></nav>
+
+  <main class="content-wrap">
+    <article id="content" class="content">
+      <p class="eyebrow"><a href="../index.html">Home</a><span class="sep">/</span>Part I · Surface-Level Improvements<span class="sep">/</span>Chapter 3</p>
+      <h1>Names That Can't Be Misconstrued</h1>
+      <p class="lead">Chapter 2 was about cramming more meaning into names. This chapter is about the opposite failure mode: names that quietly mean something different to the reader than they do to you.</p>
+
+      <p>In the previous chapter, we covered how to put a lot of information into your names. In this chapter, we focus on a different topic: watching out for names that can be misunderstood.</p>
+
+      <div class="callout key-idea">
+        <div class="callout-title">Key Idea</div>
+        <p>Actively scrutinize your names by asking yourself, "What other meanings could someone interpret from this name?"</p>
+      </div>
+
+      <p>Really try to be creative here, actively seeking "wrong interpretations." This step will help you spot those ambiguous names so you can change them. For the examples in this chapter, we're going to "think aloud" as we discuss the misinterpretations of each name we see, and then pick better names.</p>
+
+      <section>
+        <h2 id="example-filter">Example: Filter()</h2>
+        <p>Suppose you're writing code to manipulate a set of database results:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>results = Database.all_objects.filter("year &lt;= 2011")</code></pre>
+        </div>
+
+        <p>What does <code>results</code> now contain?</p>
+        <ul>
+          <li>Objects whose year is <code>&lt;= 2011</code>?</li>
+          <li>Objects whose year is <em>not</em> <code>&lt;= 2011</code>?</li>
+        </ul>
+        <p>The problem is that <code>filter</code> is an ambiguous word. It's unclear whether it means "to pick out" or "to get rid of." It's best to avoid the name <code>filter</code> because it's so easily misconstrued.</p>
+        <p>If you want "to pick out," a better name is <code>select()</code>. If you want "to get rid of," a better name is <code>exclude()</code>.</p>
+      </section>
+
+      <section>
+        <h2 id="example-clip">Example: Clip(text, length)</h2>
+        <p>Suppose you have a function that clips the contents of a paragraph:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight># Cuts off the end of the text, and appends "..."
+def Clip(text, length):
+    ...</code></pre>
+        </div>
+
+        <p>There are two ways you can imagine how <code>Clip()</code> behaves:</p>
+        <ul>
+          <li>It removes <code>length</code> from the end</li>
+          <li>It truncates to a maximum length</li>
+        </ul>
+        <p>The second way (truncation) is most likely, but you never know for sure. Rather than leave your reader with any nagging doubt, it would be better to name the function <code>Truncate(text, length)</code>.</p>
+        <p>However, the parameter name <code>length</code> is also to blame. If it were <code>max_length</code>, that would make it even more clear. But we're still not done. The name <code>max_length</code> still leaves multiple interpretations:</p>
+        <ul>
+          <li>A number of bytes</li>
+          <li>A number of characters</li>
+          <li>A number of words</li>
+        </ul>
+        <p>As you saw in the previous chapter, this is a case where the units should be attached to the name. In this case, we mean "number of characters," so instead of <code>max_length</code>, it should be <code>max_chars</code>.</p>
+      </section>
+
+      <section>
+        <h2 id="min-max">Prefer min and max for (Inclusive) Limits</h2>
+        <p>Let's say your shopping cart application needs to stop people from buying more than 10 items at once:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>CART_TOO_BIG_LIMIT = 10
+
+if shopping_cart.num_items() &gt;= CART_TOO_BIG_LIMIT:
+    Error("Too many items in cart.")</code></pre>
+        </div>
+
+        <p>This code has a classic off-by-one bug. We could easily fix it by changing <code>&gt;=</code> to <code>&gt;</code>:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>if shopping_cart.num_items() &gt; CART_TOO_BIG_LIMIT:</code></pre>
+        </div>
+
+        <p>(or by redefining <code>CART_TOO_BIG_LIMIT</code> to 11). But the root problem is that <code>CART_TOO_BIG_LIMIT</code> is an ambiguous name &mdash; it's not clear whether you mean "up to" or "up to and including."</p>
+
+        <div class="callout advice">
+          <div class="callout-title">Advice</div>
+          <p>The clearest way to name a limit is to put <code>max_</code> or <code>min_</code> in front of the thing being limited.</p>
+        </div>
+
+        <p>In this case, the name should be <code>MAX_ITEMS_IN_CART</code>. The new code is simple and clear:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>MAX_ITEMS_IN_CART = 10
+
+if shopping_cart.num_items() &gt; MAX_ITEMS_IN_CART:
+    Error("Too many items in cart.")</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="first-last">Prefer first and last for Inclusive Ranges</h2>
+
+        <div class="diagram">
+          <div class="array-wrap">
+            <div class="array-diagram">
+              <div class="array-cell"><span class="ptr">first</span>a</div>
+              <div class="array-cell">b</div>
+              <div class="array-cell">c</div>
+              <div class="array-cell"><span class="ptr">last</span>d</div>
+              <div class="array-cell ghost"></div>
+            </div>
+          </div>
+          <p class="diagram-caption">An <em>inclusive</em> range — both <code>first</code> and <code>last</code> point at real elements that belong to the range.</p>
+        </div>
+
+        <p>Here is an example where you can't tell if it's "up to" or "up to and including":</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>print integer_range(start=2, stop=4)
+# Does this print [2,3] or [2,3,4] (or something else)?</code></pre>
+        </div>
+
+        <p>Although <code>start</code> is a reasonable parameter name, <code>stop</code> can be interpreted in multiple ways here.</p>
+        <p>For <em>inclusive</em> ranges like these (where the range should include both end points), a good choice is <code>first</code>/<code>last</code>. For instance:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>set.PrintKeys(first="Bart", last="Maggie")</code></pre>
+        </div>
+
+        <p>Unlike <code>stop</code>, the word <code>last</code> is clearly inclusive. In addition to <code>first</code>/<code>last</code>, the names <code>min</code>/<code>max</code> may also work for inclusive ranges, assuming they "sound right" in that context.</p>
+      </section>
+
+      <section>
+        <h2 id="begin-end">Prefer begin and end for Inclusive/Exclusive Ranges</h2>
+
+        <div class="diagram">
+          <div class="array-wrap">
+            <div class="array-diagram">
+              <div class="array-cell"><span class="ptr">begin</span>a</div>
+              <div class="array-cell">b</div>
+              <div class="array-cell">c</div>
+              <div class="array-cell">d</div>
+              <div class="array-cell ghost"><span class="ptr">end</span></div>
+            </div>
+          </div>
+          <p class="diagram-caption">An <em>inclusive/exclusive</em> range — <code>end</code> points just past the last real element.</p>
+        </div>
+
+        <p>In practice, it's often more convenient to use inclusive/exclusive ranges. For example, if you want to print all the events that happened on October 16, it's easier to write:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>PrintEventsInRange("OCT 16 12:00am", "OCT 17 12:00am")</code></pre>
+        </div>
+
+        <p>than it is to write:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Python</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>PrintEventsInRange("OCT 16 12:00am", "OCT 16 11:59:59.9999pm")</code></pre>
+        </div>
+
+        <p>So what is a good pair of names for these parameters? Well, the typical programming convention for naming an inclusive/exclusive range is <code>begin</code>/<code>end</code>.</p>
+        <p>But the word <code>end</code> is a little ambiguous. For example, in the sentence, "I'm at the end of the book," the "end" is inclusive. Unfortunately, English doesn't have a succinct word for "just past the last value." Because <code>begin</code>/<code>end</code> is so idiomatic (at least, it's used this way in the standard library for C++, and most places where an array needs to be "sliced" this way), it's the best option.</p>
+      </section>
+
+      <section>
+        <h2 id="naming-booleans">Naming Booleans</h2>
+        <p>When picking a name for a boolean variable or a function that returns a boolean, be sure it's clear what <code>true</code> and <code>false</code> really mean.</p>
+        <p>Here's a dangerous example:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bool read_password = true;</code></pre>
+        </div>
+
+        <p>Depending on how you read it (no pun intended), there are two very different interpretations:</p>
+        <ul>
+          <li>We need to read the password</li>
+          <li>The password has already been read</li>
+        </ul>
+        <p>In this case, it's best to avoid the word "read," and name it <code>need_password</code> or <code>user_is_authenticated</code> instead.</p>
+        <p>In general, adding words like <code>is</code>, <code>has</code>, <code>can</code>, or <code>should</code> can make booleans more clear. For example, a function named <code>SpaceLeft()</code> sounds like it might return a number. If it were meant to return a boolean, a better name would be <code>HasSpaceLeft()</code>.</p>
+        <p>Finally, it's best to avoid <em>negated</em> terms in a name. For example, instead of:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bool disable_ssl = false;</code></pre>
+        </div>
+
+        <p>it would be easier to read (and more compact) to say:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>bool use_ssl = true;</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="matching-expectations">Matching Expectations of Users</h2>
+        <p>Some names are misleading because the user has a preconceived idea of what the name means, even though you mean something else. In these cases, it's best to just "give in" and change the name so that it's not misleading.</p>
+
+        <h3 id="example-get">Example: get*()</h3>
+        <p>Many programmers are used to the convention that methods starting with <code>get</code> are "lightweight accessors" that simply return an internal member. Going against this convention is likely to mislead those users.</p>
+        <p>Here's an example, in Java, of what <em>not</em> to do:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">Java</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>public class StatisticsCollector {
+    public void addSample(double x) { ... }
+
+    public double getMean() {
+        // Iterate through all samples and return total / num_samples
+    }
+    ...
+}</code></pre>
+        </div>
+
+        <p>In this case, the implementation of <code>getMean()</code> is to iterate over past data and calculate the mean on the fly. This step might be very expensive if there's a lot of data! But an unsuspecting programmer might call <code>getMean()</code> carelessly, assuming that it's an inexpensive call.</p>
+        <p>Instead, the method should be renamed to something like <code>computeMean()</code>, which sounds more like an expensive operation. (Alternatively, it should be reimplemented to indeed be a lightweight operation.)</p>
+
+        <h3 id="example-list-size">Example: list::size()</h3>
+        <p>Here's an example from the C++ Standard Library. The following code was the cause of a very difficult-to-find bug that made one of our servers slow down to a crawl:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>void ShrinkList(list&lt;Node&gt;&amp; list, int max_size) {
+    while (list.size() &gt; max_size) {
+        FreeNode(list.back());
+        list.pop_back();
+    }
+}</code></pre>
+        </div>
+
+        <p>The "bug" is that the author didn't know that <code>list.size()</code> is an <em>O(n)</em> operation &mdash; it counts through the linked list node by node, instead of just returning a precalculated count, which makes <code>ShrinkList()</code> an <em>O(n<sup>2</sup>)</em> operation.</p>
+        <p>The code is technically "correct," and in fact passed all our unit tests. But when <code>ShrinkList()</code> was called on a list with a million elements, it took over an hour to finish!</p>
+        <p>Maybe you're thinking, "That's the caller's fault &mdash; he or she should have read the documentation more carefully." That's true, but in this case, the fact that <code>list.size()</code> isn't a constant-time operation is <em>surprising</em>. All of the other containers in C++ have a constant-time <code>size()</code> method.</p>
+        <p>Had <code>size()</code> been named <code>countSize()</code> or <code>countElements()</code>, the same mistake would be less likely. The writers of the C++ Standard Library probably wanted to name the method <code>size()</code> to match all the other containers like <code>vector</code> and <code>map</code>. But because they did, programmers easily mistake it to be a fast operation, the way it is for other containers. Thankfully, the latest C++ standard now mandates <code>size()</code> to be <em>O(1)</em>.</p>
+
+        <div class="box-aside">
+          <h4>Who's the Wizard?</h4>
+          <p>A while ago, one of the authors was installing the OpenBSD operating system. During the disk formatting step, a complicated menu appeared, asking for disk parameters. One of the options was to go to "Wizard mode." He was relieved to find this user-friendly option and selected it. To his dismay, it dropped the installer into a low-level prompt waiting for manual disk formatting commands, with no clear way to get out of it. Evidently "wizard" meant <em>you</em> were the wizard!</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="evaluating-multiple-candidates">Example: Evaluating Multiple Name Candidates</h2>
+        <p>When deciding on a good name, you might have multiple candidates that you're considering. It's common to debate the merits of each name in your head before settling on the final choice. The following example illustrates this critiquing process.</p>
+        <p>High-traffic websites often use "experiments" to test whether a change to the website improves business. Here's an example of a config file that controls some experiments:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">YAML-ish</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>experiment_id: 100
+description: "increase font size to 14pt"
+traffic_fraction: 5%
+...</code></pre>
+        </div>
+
+        <p>Each experiment is defined by about 15 attribute/value pairs. Unfortunately, when defining another experiment that's very similar, you have to copy and paste most of those lines:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">YAML-ish</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>experiment_id: 101
+description: "increase font size to 13pt"
+[other lines identical to experiment_id 100]</code></pre>
+        </div>
+
+        <p>Suppose we want to fix this situation by introducing a way to have one experiment reuse the properties from another. (This is the "prototype inheritance" pattern.) The end result is that you would type something like:</p>
+
+        <div class="code-block plain">
+          <div class="code-block-header"><span class="code-lang">YAML-ish</span><button class="copy-btn" type="button">Copy</button></div>
+          <pre><code data-highlight>experiment_id: 101
+the_other_experiment_id_I_want_to_reuse: 100
+[change any properties as needed]</code></pre>
+        </div>
+
+        <p>The question is: what should <code>the_other_experiment_id_I_want_to_reuse</code> really be named? Here are four names to consider: <code>template</code>, <code>reuse</code>, <code>copy</code>, <code>inherit</code>.</p>
+        <p>Any of these names make sense to <em>us</em> because we're the ones adding this new feature to the config language. But we have to imagine how the name will sound to someone who comes across the code and doesn't know about this feature. So let's analyze each name, thinking of ways someone could misinterpret it.</p>
+
+        <div class="compare-grid">
+          <div class="compare-card bad">
+            <h5>1. template</h5>
+            <div class="code-block plain"><pre><code data-highlight>experiment_id: 101
+template: 100
+...</code></pre></div>
+            <p><code>template</code> has a couple of problems. First, it's not clear whether it's saying "I am a template" or "I am using this other template." Second, a "template" is often something abstract that must be "filled in" before it is concrete. Someone might think a templated experiment isn't a "real" experiment. Overall, <code>template</code> is just too vague.</p>
+          </div>
+          <div class="compare-card bad">
+            <h5>2. reuse</h5>
+            <div class="code-block plain"><pre><code data-highlight>experiment_id: 101
+reuse: 100
+...</code></pre></div>
+            <p><code>reuse</code> is an okay word, but as written, someone might think it's saying, "This experiment can be reused at most 100 times." Changing the name to <code>reuse_id</code> would help — but a confused reader might think <code>reuse_id: 100</code> means "my id for reuse is 100."</p>
+          </div>
+          <div class="compare-card good">
+            <h5>3. copy</h5>
+            <div class="code-block plain"><pre><code data-highlight>experiment_id: 101
+copy: 100
+...</code></pre></div>
+            <p><code>copy</code> is a good word. But by itself, <code>copy: 100</code> seems like it might be saying "copy this experiment 100 times." To make it clear that this term refers to <em>another</em> experiment, we could change the name to <code>copy_experiment</code>. This is probably the best name so far.</p>
+          </div>
+          <div class="compare-card good">
+            <h5>4. inherit</h5>
+            <div class="code-block plain"><pre><code data-highlight>experiment_id: 101
+inherit: 100
+...</code></pre></div>
+            <p>The word "inherit" is familiar to most programmers, and it's understood that further modifications are made after inheritance. Let's make it clear we're inheriting from <em>another experiment</em>: <code>inherit_from</code> or even <code>inherit_from_experiment_id</code>.</p>
+          </div>
+        </div>
+
+        <p>Overall, <code>copy_experiment</code> and <code>inherit_from_experiment_id</code> are the best names, because they most clearly describe what's happening and are least likely to be misunderstood.</p>
+      </section>
+
+      <section>
+        <h2 id="ch03-summary">Summary</h2>
+        <p>The best names are ones that can't be misconstrued &mdash; the person reading your code will understand it the way you meant it, and no other way. Unfortunately, a lot of English words are ambiguous when it comes to programming, such as <code>filter</code>, <code>length</code>, and <code>limit</code>.</p>
+        <p>Before you decide on a name, play devil's advocate and imagine how your name might be misunderstood. The best names are resistant to misinterpretation.</p>
+
+        <div class="recap">
+          <h4>Rules of thumb for unambiguous names</h4>
+          <ul>
+            <li>For an upper or lower limit on a value, <code>max_</code> and <code>min_</code> are good prefixes.</li>
+            <li>For inclusive ranges, <code>first</code> and <code>last</code> are good.</li>
+            <li>For inclusive/exclusive ranges, <code>begin</code> and <code>end</code> are best because they're the most idiomatic.</li>
+            <li>When naming a boolean, use words like <code>is</code> and <code>has</code> to make it clear that it's a boolean. Avoid negated terms (e.g. <code>disable_ssl</code>).</li>
+            <li>Beware of users' expectations about certain words. For example, users may expect <code>get()</code> or <code>size()</code> to be lightweight methods.</li>
+          </ul>
+        </div>
+      </section>
+    </article>
+
+    <nav class="prev-next" id="prevNext"></nav>
+
+    <footer class="page-footer">
+      <span>Based on <em>The Art of Readable Code</em> by Dustin Boswell &amp; Trevor Foucher (O'Reilly, 2011)</span>
+      <span><a href="../glossary.html">Glossary</a> · <a href="../cheatsheet.html">Cheat sheet</a></span>
+    </footer>
+  </main>
+
+  <aside class="on-this-page" id="onThisPage"></aside>
+</div>
+
+<script src="../assets/js/toc-data.js"></script>
+<script src="../assets/js/search-index.js"></script>
+<script src="../assets/js/nav.js"></script>
+<script src="../assets/js/highlight.js"></script>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>
