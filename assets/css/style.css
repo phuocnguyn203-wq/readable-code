@@ -688,6 +688,46 @@ section > ol {
   margin-bottom: 0;
 }
 
+/* "More Examples" supplementary box — extra examples added beyond the book's
+   own text, visually distinguished with a dashed teal border + label. */
+.example-box {
+  margin: 1.8rem 0;
+  padding: 1.2rem 1.3rem 1.4rem;
+  background: var(--teal-soft);
+  border: 1px dashed var(--teal-border);
+  border-radius: var(--radius);
+}
+.example-box-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 0.9rem;
+}
+.example-box-title::before {
+  content: "✚";
+}
+.example-box .table-wrap {
+  margin: 0;
+  background: var(--bg);
+  border-color: var(--teal-border);
+}
+.example-box .table-wrap:not(:last-child) {
+  margin-bottom: 1rem;
+}
+.example-box p {
+  margin: 0 0 0.9rem;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+.example-box p:last-child {
+  margin-bottom: 0;
+}
+
 /* Summary / recap box */
 .recap {
   margin: 1.7rem 0;

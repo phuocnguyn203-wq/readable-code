@@ -102,6 +102,23 @@
           <div class="callout-title">Key Idea</div>
           <p>It's better to be clear and precise than to be cute.</p>
         </div>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>The same "vague verb" problem shows up constantly outside the book's examples. A few more from everyday codebases:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Context</th><th>Vague</th><th>More specific</th><th>Why it's better</th></tr></thead>
+              <tbody>
+                <tr><td>Deleting a user account</td><td><code>remove()</code></td><td><code>deactivate()</code> or <code>permanentlyDelete()</code></td><td>"Remove" hides whether it's a soft or hard delete — the difference matters a lot.</td></tr>
+                <tr><td>Copying a file to another server</td><td><code>copy()</code></td><td><code>uploadTo()</code> / <code>replicateTo()</code></td><td>Says both the direction and that it's a network operation, not a local file copy.</td></tr>
+                <tr><td>Checking a payment result</td><td><code>check()</code></td><td><code>verifyPaymentSucceeded()</code></td><td>"Check" never tells you what a true/false/exception result actually means.</td></tr>
+                <tr><td>Building an HTML string</td><td><code>build()</code></td><td><code>renderTemplate()</code></td><td>"Build" is used for everything in a typical codebase; it stops meaning anything.</td></tr>
+                <tr><td>Reading configuration</td><td><code>load()</code></td><td><code>parseConfigFile()</code> / <code>fetchRemoteConfig()</code></td><td>Distinguishes a fast local parse from a slow network call — readers should know which they're calling.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -232,6 +249,24 @@ SaveData(tmp_file, ...)</code></pre>
         </div>
 
         <p>A lot of the time, they're overused out of pure laziness. This is understandable &mdash; when nothing better comes to mind, it's easier to just use a meaningless name like <code>foo</code> and move on. But if you get in the habit of taking an extra few seconds to come up with a good name, you'll find your "naming muscle" builds quickly.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>Rescuing a few more generic names — in each case, ask "what does this variable actually <em>hold</em>?"</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Generic name</th><th>Better name</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td><code>data</code></td><td><code>parsed_receipts</code> / <code>raw_upload_bytes</code></td><td>"Data" could be anything; say what it actually contains.</td></tr>
+                <tr><td><code>obj</code></td><td><code>pending_order</code> / <code>active_session</code></td><td>Name the real-world thing, not the fact that it's an object.</td></tr>
+                <tr><td><code>val</code> / <code>value</code></td><td><code>discount_percent</code> / <code>retry_count</code></td><td>Say what the value represents, especially near arithmetic.</td></tr>
+                <tr><td><code>result</code></td><td><code>matched_users</code> / <code>is_valid</code></td><td>Every function returns a "result" — the name should say what kind.</td></tr>
+                <tr><td><code>flag</code></td><td><code>should_retry</code> / <code>is_dirty</code></td><td>Booleans read better with <code>is</code>/<code>has</code>/<code>should</code> than with "flag."</td></tr>
+                <tr><td><code>list</code> / <code>arr</code></td><td><code>pending_jobs</code> / <code>blocked_ips</code></td><td>"List" describes the container type, not what's inside it.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -282,6 +317,23 @@ SaveData(tmp_file, ...)</code></pre>
         <p>The problem is that <code>--run_locally</code> was named after the circumstance where it was typically used. Instead, a flag name like <code>--extra_logging</code> would be more direct and explicit.</p>
         <p>But what if <code>--run_locally</code> needs to do more than just extra logging? For instance, suppose that it needs to set up and use a special local database. Now the name <code>--run_locally</code> seems more tempting because it can control both of these at once.</p>
         <p>But using it for that purpose would be picking a name <em>because</em> it's vague and indirect, which is probably not a good idea. The better solution is to create a second flag named <code>--use_local_database</code>. Even though you have to use two flags now, these flags are much more explicit; they don't try to smash two orthogonal ideas into one, and they give you the option of using just one and not the other.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>The same abstract-verb problem shows up in function and class names all the time:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Abstract</th><th>Concrete</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td><code>handleUser()</code></td><td><code>sendWelcomeEmail()</code> / <code>banUserForSpam()</code></td><td>"Handle" hides what actually happens — name the real action, or split into two functions.</td></tr>
+                <tr><td><code>processOrder()</code></td><td><code>chargeCardAndShip()</code></td><td>Spell out the actual steps, or split them into their own functions.</td></tr>
+                <tr><td><code>updateStatus()</code></td><td><code>markInvoiceAsPaid()</code></td><td>Which status, changed to what? "Update" and "status" are both placeholders.</td></tr>
+                <tr><td><code>UserManager</code> (class)</td><td><code>RetryScheduler</code> / <code>ConnectionPool</code></td><td>"Manager" classes tend to accumulate five unrelated responsibilities over time.</td></tr>
+                <tr><td><code>doStuff()</code></td><td><em>(delete it and name the real steps)</em></td><td>If you truly can't name what a function does, it's probably doing too much.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -366,6 +418,23 @@ document.writeln("Load time was: " + elapsed_ms / 1000 + " seconds");</code></pr
           </div>
           <p>It is indeed an example of "attaching attributes to names." But it's a more formal and strict system focused on encoding a specific set of attributes.</p>
           <p>What we're advocating in this section is a broader, more informal system: identify any crucial attributes of a variable, and encode them legibly, if they're needed at all. You might call it "English Notation."</p>
+        </div>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>A few more situations where it's worth attaching a crucial detail to the name:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Situation</th><th>Plain name</th><th>Better name</th></tr></thead>
+              <tbody>
+                <tr><td>A distance still in meters, about to be converted for display</td><td><code>distance</code></td><td><code>distance_m</code></td></tr>
+                <tr><td>A timestamp whose timezone matters</td><td><code>event_time</code></td><td><code>scheduled_time_utc</code></td></tr>
+                <tr><td>A string that came straight from user input</td><td><code>search_query</code></td><td><code>raw_search_query</code></td></tr>
+                <tr><td>Money stored as integer cents to avoid float rounding errors</td><td><code>price</code></td><td><code>price_cents</code></td></tr>
+                <tr><td>A list that's already had duplicates removed</td><td><code>emails</code></td><td><code>unique_emails</code></td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -499,6 +568,24 @@ var height = 250;            // height is not</code></pre>
         </div>
 
         <p>Whether you decide to use conventions like these is up to you and your team. But whichever system you use, be consistent across your project.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>A quick cross-language cheat sheet, since "the convention" is different depending on what you're writing:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ecosystem</th><th>Variables</th><th>Constants</th><th>Classes / Types</th></tr></thead>
+              <tbody>
+                <tr><td>Python</td><td><code>snake_case</code></td><td><code>UPPER_SNAKE_CASE</code></td><td><code>PascalCase</code></td></tr>
+                <tr><td>JavaScript / TypeScript</td><td><code>camelCase</code></td><td><code>UPPER_SNAKE_CASE</code></td><td><code>PascalCase</code></td></tr>
+                <tr><td>C++ (Google style)</td><td><code>lower_snake_case</code></td><td><code>kCamelCase</code></td><td><code>PascalCase</code></td></tr>
+                <tr><td>Java</td><td><code>camelCase</code></td><td><code>UPPER_SNAKE_CASE</code></td><td><code>PascalCase</code></td></tr>
+                <tr><td>SQL columns/tables</td><td><code>snake_case</code></td><td>&mdash;</td><td><code>snake_case</code></td></tr>
+                <tr><td>CSS classes</td><td><code>kebab-case</code></td><td>&mdash;</td><td>&mdash;</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>

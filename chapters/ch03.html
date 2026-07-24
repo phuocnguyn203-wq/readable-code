@@ -87,6 +87,23 @@ def Clip(text, length):
           <li>A number of words</li>
         </ul>
         <p>As you saw in the previous chapter, this is a case where the units should be attached to the name. In this case, we mean "number of characters," so instead of <code>max_length</code>, it should be <code>max_chars</code>.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p><code>filter</code> and <code>Clip</code> both hide a real question behind a vague verb. Here are more verbs that quietly do the same thing:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ambiguous</th><th>Could reasonably mean&hellip;</th><th>Safer name</th></tr></thead>
+              <tbody>
+                <tr><td><code>parse()</code></td><td>Just validate the syntax? Or convert into an object?</td><td><code>parseToJson()</code> / <code>validateSyntax()</code></td></tr>
+                <tr><td><code>save()</code></td><td>To disk? To a database? To an in-memory cache?</td><td><code>writeToDisk()</code> / <code>persistToDatabase()</code></td></tr>
+                <tr><td><code>send()</code></td><td>Queue it for later? Transmit synchronously right now?</td><td><code>enqueueForDelivery()</code> / <code>transmitNow()</code></td></tr>
+                <tr><td><code>close()</code></td><td>Release a resource? Just hide a UI element?</td><td><code>releaseConnection()</code> / <code>hideDialog()</code></td></tr>
+                <tr><td><code>validate()</code></td><td>Return a bool? Throw? Return a list of errors?</td><td><code>isValid()</code> / <code>assertValid()</code> / <code>collectValidationErrors()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -193,6 +210,23 @@ if shopping_cart.num_items() &gt; MAX_ITEMS_IN_CART:
 
         <p>So what is a good pair of names for these parameters? Well, the typical programming convention for naming an inclusive/exclusive range is <code>begin</code>/<code>end</code>.</p>
         <p>But the word <code>end</code> is a little ambiguous. For example, in the sentence, "I'm at the end of the book," the "end" is inclusive. Unfortunately, English doesn't have a succinct word for "just past the last value." Because <code>begin</code>/<code>end</code> is so idiomatic (at least, it's used this way in the standard library for C++, and most places where an array needs to be "sliced" this way), it's the best option.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>The same <code>min_</code>/<code>max_</code>, <code>first</code>/<code>last</code>, and <code>begin</code>/<code>end</code> patterns come up constantly outside of arrays:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Situation</th><th>Ambiguous</th><th>Clear</th></tr></thead>
+              <tbody>
+                <tr><td>Pagination window</td><td><code>page_size</code></td><td><code>max_items_per_page</code></td></tr>
+                <tr><td>Retry policy</td><td><code>retry</code></td><td><code>max_retry_attempts</code></td></tr>
+                <tr><td>A date range for a report (inclusive both ends)</td><td><code>start</code>, <code>stop</code></td><td><code>first_day</code>, <code>last_day</code></td></tr>
+                <tr><td>A date range for a query (exclusive end)</td><td><code>start</code>, <code>stop</code></td><td><code>range_begin</code>, <code>range_end</code></td></tr>
+                <tr><td>Buffer capacity</td><td><code>limit</code></td><td><code>max_buffer_bytes</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section>
@@ -224,6 +258,26 @@ if shopping_cart.num_items() &gt; MAX_ITEMS_IN_CART:
         <div class="code-block plain">
           <div class="code-block-header"><span class="code-lang">C++</span><button class="copy-btn" type="button">Copy</button></div>
           <pre><code data-highlight>bool use_ssl = true;</code></pre>
+        </div>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p>Booleans are the single most common place vague names sneak in, because almost any noun or bare verb <em>looks</em> like it could be a boolean. A few more rescues:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bad (ambiguous)</th><th>Good</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td><code>status</code></td><td><code>is_active</code></td><td>"Status" could just as easily be a string or an enum.</td></tr>
+                <tr><td><code>check</code></td><td><code>has_permission</code></td><td>"Check" is a verb (an action), not a predicate (a state).</td></tr>
+                <tr><td><code>visible</code></td><td><code>is_visible</code></td><td>The <code>is</code> prefix makes the boolean-ness unmistakable at a glance.</td></tr>
+                <tr><td><code>cache</code></td><td><code>should_use_cache</code></td><td>Without a prefix this reads like a noun (the cache object itself).</td></tr>
+                <tr><td><code>error</code></td><td><code>has_error</code></td><td>"Error" alone could be an <code>Error</code> object, a string, or a code — not obviously a bool.</td></tr>
+                <tr><td><code>login</code></td><td><code>is_logged_in</code></td><td>"Login" reads like an action (or a page); "is_logged_in" reads like a state.</td></tr>
+                <tr><td><code>disabled</code></td><td><code>is_enabled</code> <em>(flip the polarity)</em></td><td>Negated booleans force the reader to mentally double-negate every time they're used.</td></tr>
+                <tr><td><code>notFound</code></td><td><code>was_found</code> <em>(flip the polarity)</em></td><td>Same idea — leading with a negative reads worse than inverting the boolean.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -267,6 +321,22 @@ if shopping_cart.num_items() &gt; MAX_ITEMS_IN_CART:
         <p>The code is technically "correct," and in fact passed all our unit tests. But when <code>ShrinkList()</code> was called on a list with a million elements, it took over an hour to finish!</p>
         <p>Maybe you're thinking, "That's the caller's fault &mdash; he or she should have read the documentation more carefully." That's true, but in this case, the fact that <code>list.size()</code> isn't a constant-time operation is <em>surprising</em>. All of the other containers in C++ have a constant-time <code>size()</code> method.</p>
         <p>Had <code>size()</code> been named <code>countSize()</code> or <code>countElements()</code>, the same mistake would be less likely. The writers of the C++ Standard Library probably wanted to name the method <code>size()</code> to match all the other containers like <code>vector</code> and <code>map</code>. But because they did, programmers easily mistake it to be a fast operation, the way it is for other containers. Thankfully, the latest C++ standard now mandates <code>size()</code> to be <em>O(1)</em>.</p>
+
+        <div class="example-box">
+          <div class="example-box-title">More Examples</div>
+          <p><code>list.size()</code> is a case where a name quietly promises something the implementation doesn't deliver. Watch for the same mismatch elsewhere:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>What it implies</th><th>What can actually happen</th><th>Better name</th></tr></thead>
+              <tbody>
+                <tr><td><code>getUser()</code></td><td>A cheap, in-memory lookup</td><td>Makes a network or database call</td><td><code>fetchUser()</code></td></tr>
+                <tr><td><code>sort()</code></td><td>Returns a new, sorted copy</td><td>Mutates the original array in place</td><td><code>sortInPlace()</code> vs. <code>sorted()</code></td></tr>
+                <tr><td><code>close()</code></td><td>Returns immediately</td><td>Is actually asynchronous and takes time</td><td><code>closeAsync()</code></td></tr>
+                <tr><td><code>equals()</code></td><td>A pure, side-effect-free comparison</td><td>Also lazily populates a cache as a side effect</td><td><code>equalsAndWarmCache()</code> — or better, remove the side effect</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         <div class="box-aside">
           <h4>Who's the Wizard?</h4>
